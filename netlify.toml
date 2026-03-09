@@ -1,0 +1,23 @@
+# TMS Pro - إعدادات Netlify
+# نظام إدارة النقل الجمركي
+
+[build]
+  publish = "."
+  functions = "netlify/functions"
+  command = "npm install"
+
+# / يخدم index.html (صفحة تسجيل الدخول) تلقائياً
+
+# توجيه طلبات API إلى الدالة الخادمة
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api"
+  status = 200
+  force = true
+
+# متغيرات البيئة (يُفضّل تعيينها من لوحة Netlify)
+# [build.environment]
+#   NODE_VERSION = "18"
+#   SUPABASE_URL = "your-url"
+#   SUPABASE_ANON_KEY = "your-anon-key"
+#   SUPABASE_SERVICE_ROLE_KEY = "your-service-role-key"

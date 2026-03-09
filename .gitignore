@@ -1,0 +1,23 @@
+# متغيرات البيئة (مهم: لا ترفعها!)
+.env
+.env.local
+.env.*.local
+backend/.env
+
+# تبعيات
+node_modules/
+backend/node_modules/
+
+# سجلات
+*.log
+npm-debug.log*
+
+# نظام التشغيل
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo

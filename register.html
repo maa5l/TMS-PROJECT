@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>التسجيل — TMS Pro | نظام إدارة النقل الجمركي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0D1B2A;
+      --navy-mid: #1A2E42;
+      --navy-light: #243B55;
+      --amber: #F5A623;
+      --amber-dim: rgba(245, 166, 35, 0.12);
+      --iron: #8A9BB0;
+      --iron-light: #B8C9DC;
+      --white: #EEF4FF;
+      --danger: #E74C3C;
+      --success: #2ECC71;
+      --border: rgba(138, 155, 176, 0.18);
+      --glass: rgba(26, 46, 66, 0.85);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { overflow-x: hidden; }
+    body {
+      font-family: 'Tajawal', 'IBM Plex Sans Arabic', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(245, 166, 35, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245, 166, 35, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: -150px;
+      right: -150px;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(245, 166, 35, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .register-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .register-card {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px 36px;
+      box-shadow: 
+        0 25px 50px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      animation: fadeUp 0.5s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo-section {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .logo-icon {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, var(--amber), #D4880A);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin: 0 auto 16px;
+      box-shadow: 0 12px 30px rgba(245, 166, 35, 0.35);
+    }
+
+    .logo-title {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+
+    .logo-subtitle {
+      font-size: 12px;
+      color: var(--iron);
+      letter-spacing: 1px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--iron-light);
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 14px 18px;
+      background: rgba(13, 27, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--white);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 15px;
+      transition: all 0.2s;
+    }
+
+    .form-input::placeholder {
+      color: var(--iron);
+      opacity: 0.7;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px var(--amber-dim);
+    }
+
+    .btn-register {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--amber), #D4880A);
+      border: none;
+      border-radius: 12px;
+      color: var(--navy);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+      box-shadow: 0 4px 20px rgba(245, 166, 35, 0.35);
+    }
+
+    .btn-register:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(245, 166, 35, 0.45);
+    }
+
+    .btn-register:active {
+      transform: translateY(0);
+    }
+
+    .btn-register:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 24px 0;
+      gap: 16px;
+    }
+
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .divider-text {
+      font-size: 11px;
+      color: var(--iron);
+    }
+
+    .link-login {
+      display: block;
+      text-align: center;
+      color: var(--amber);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+
+    .link-login:hover {
+      color: var(--iron-light);
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .alert.show {
+      display: block;
+      animation: fadeUp 0.3s ease;
+    }
+
+    .alert-success {
+      background: rgba(46, 204, 113, 0.15);
+      border: 1px solid rgba(46, 204, 113, 0.35);
+      color: var(--success);
+    }
+
+    .alert-error {
+      background: rgba(231, 76, 60, 0.15);
+      border: 1px solid rgba(231, 76, 60, 0.35);
+      color: #ff6b6b;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 11px;
+      color: var(--iron);
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 16px max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+      .register-container { max-width: 100%; }
+      .register-card { padding: 28px 20px; border-radius: 20px; }
+      .logo-icon { width: 52px; height: 52px; font-size: 26px; }
+      .logo-title { font-size: 20px; }
+      .form-input, .btn-register { padding: 12px 16px; font-size: 16px; }
+      .form-input { font-size: 14px; }
+      .divider { margin: 20px 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="register-container">
+    <div class="register-card">
+      <div class="logo-section">
+        <div class="logo-icon">🚛</div>
+        <div class="logo-title">TMS Pro</div>
+        <div class="logo-subtitle">نظام إدارة النقل الجمركي والشاحنات</div>
+      </div>
+
+      <div id="alert" class="alert"></div>
+
+      <form id="registerForm">
+        <div class="form-group">
+          <label class="form-label" for="full_name">الاسم الكامل</label>
+          <input type="text" id="full_name" name="full_name" class="form-input" 
+                 placeholder="أدخل اسمك الكامل" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">البريد الإلكتروني</label>
+          <input type="email" id="email" name="email" class="form-input" 
+                 placeholder="example@company.com" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">كلمة المرور</label>
+          <input type="password" id="password" name="password" class="form-input" 
+                 placeholder="6 أحرف على الأقل" required minlength="6">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password_confirm">تأكيد كلمة المرور</label>
+          <input type="password" id="password_confirm" name="password_confirm" class="form-input" 
+                 placeholder="أعد إدخال كلمة المرور" required>
+        </div>
+
+        <button type="submit" class="btn-register" id="submitBtn">
+          إنشاء حساب
+        </button>
+      </form>
+
+      <div class="divider">
+        <span class="divider-line"></span>
+        <span class="divider-text">لديك حساب؟</span>
+        <span class="divider-line"></span>
+      </div>
+
+      <a href="index.html" class="link-login">تسجيل الدخول</a>
+    </div>
+
+    <p class="footer-note">© TMS Pro — إدارة أسطول النقل الجمركي</p>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin;
+
+    const form = document.getElementById('registerForm');
+    const alertEl = document.getElementById('alert');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function showAlert(message, type = 'error') {
+      alertEl.textContent = message;
+      alertEl.className = 'alert alert-' + type + ' show';
+      setTimeout(() => alertEl.classList.remove('show'), 5000);
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const full_name = document.getElementById('full_name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const password_confirm = document.getElementById('password_confirm').value;
+
+      if (password !== password_confirm) {
+        showAlert('كلمة المرور وتأكيدها غير متطابقين');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'جاري التسجيل...';
+
+      try {
+        const res = await fetch(API_BASE + '/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, full_name })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          showAlert('تم إنشاء حسابك بنجاح! جاري التحويل...', 'success');
+          setTimeout(() => {
+            window.location.href = 'dashboard.html';
+          }, 1500);
+        } else {
+          showAlert(data.message || 'حدث خطأ أثناء التسجيل');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'إنشاء حساب';
+        }
+      } catch (err) {
+        showAlert('تعذر الاتصال بالخادم. تأكد من تشغيل الباك إند.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'إنشاء حساب';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>نظام إدارة النقل الجمركي — TMS Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #f0f4f8;
+    --navy-mid: #ffffff;
+    --navy-light: #e2e8f0;
+    --amber: #d97706;
+    --amber-bright: #f59e0b;
+    --amber-glow: rgba(217,119,6,0.12);
+    --iron: #64748b;
+    --iron-light: #475569;
+    --white: #0f172a;
+    --danger: #dc2626;
+    --success: #16a34a;
+    --glass: rgba(255,255,255,0.9);
+    --border: rgba(217,119,6,0.25);
+    --border-soft: rgba(100,116,139,0.2);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { overflow-x: hidden; }
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: linear-gradient(rgba(217,119,6,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(217,119,6,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px;
+    right: -200px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(217,119,6,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .sidebar {
+    position: fixed;
+    right: 0;
+    top: 0;
+    width: 260px;
+    height: 100vh;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border-left: 1px solid var(--border-soft);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+  }
+  .logo {
+    padding: 28px 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .logo-mark { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .logo-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--amber), #b45309);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 20px rgba(217,119,6,0.35);
+    color: white;
+  }
+  .logo-text { font-size: 22px; font-weight: 900; color: var(--white); letter-spacing: -0.5px; }
+  .logo-sub { font-size: 11px; color: var(--iron); letter-spacing: 2px; text-transform: uppercase; padding-right: 54px; }
+  .nav { flex: 1; padding: 0 12px; overflow-y: auto; }
+  .nav-section { margin-bottom: 20px; }
+  .nav-label { font-size: 10px; color: var(--iron); letter-spacing: 3px; text-transform: uppercase; padding: 0 12px 8px; display: block; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px; border-radius: 10px; cursor: pointer;
+    color: var(--iron-light); font-size: 14px; font-weight: 500;
+    transition: all 0.2s; margin-bottom: 2px; border: 1px solid transparent;
+  }
+  .nav-item:hover, .nav-item.active { background: var(--amber-glow); color: var(--amber); border-color: var(--border); }
+  .nav-item.active { font-weight: 700; }
+  .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+  .sidebar-footer { padding: 16px 24px; border-top: 1px solid var(--border-soft); }
+  .user-card { display: flex; align-items: center; gap: 12px; }
+  .user-avatar { width: 38px; height: 38px; background: linear-gradient(135deg, var(--amber), var(--amber-bright)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; color: white; }
+  .user-name { font-size: 13px; font-weight: 700; }
+  .user-role { font-size: 11px; color: var(--iron); }
+  .main { margin-right: 260px; min-height: 100vh; position: relative; z-index: 1; max-width: calc(100vw - 260px); }
+  .topbar {
+    height: 72px; padding: 0 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border-soft);
+    background: rgba(255,255,255,0.9); backdrop-filter: blur(20px);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .page-title { font-size: 22px; font-weight: 900; display: flex; align-items: center; gap: 10px; }
+  .page-title span { color: var(--amber); }
+  .topbar-actions { display: flex; align-items: center; gap: 12px; }
+  .btn { padding: 9px 20px; border-radius: 9px; border: none; cursor: pointer; font-family: 'Tajawal', sans-serif; font-size: 13px; font-weight: 700; transition: all 0.2s; display: flex; align-items: center; gap: 7px; }
+  .btn-primary { background: linear-gradient(135deg, var(--amber), #b45309); color: white; box-shadow: 0 4px 15px rgba(217,119,6,0.3); }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 25px rgba(217,119,6,0.4); }
+  .btn-ghost { background: var(--navy-light); color: var(--white); border: 1px solid var(--border-soft); }
+  .btn-ghost:hover { background: #cbd5e1; border-color: var(--border); }
+  .page { display: none; padding: 28px 32px; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 24px; }
+  .kpi-card { background: var(--glass); border: 1px solid var(--border-soft); border-radius: 16px; padding: 22px 24px; backdrop-filter: blur(20px); position: relative; overflow: hidden; transition: all 0.25s; }
+  .kpi-card:hover { border-color: var(--border); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+  .kpi-card::after { content: ''; position: absolute; top: 0; right: 0; width: 80px; height: 80px; border-radius: 50%; background: var(--amber-glow); transform: translate(30px, -30px); }
+  .kpi-label { font-size: 12px; color: var(--iron); letter-spacing: 1px; margin-bottom: 10px; text-transform: uppercase; }
+  .kpi-value { font-size: 30px; font-weight: 900; color: var(--white); margin-bottom: 8px; line-height: 1; }
+  .kpi-card, .chart-card, .table-card, .salary-card, .truck-card { box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .kpi-value .unit { font-size: 14px; font-weight: 400; color: var(--iron); margin-right: 4px; }
+  .kpi-change { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+  .kpi-change.up { color: var(--success); } .kpi-change.down { color: var(--danger); }
+  .kpi-icon { font-size: 28px; position: absolute; top: 20px; left: 20px; opacity: 0.5; }
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px; }
+  .chart-card { background: var(--glass); border: 1px solid var(--border-soft); border-radius: 16px; padding: 24px; backdrop-filter: blur(20px); min-height: 280px; display: flex; flex-direction: column; }
+  .chart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+  .chart-title { font-size: 15px; font-weight: 700; }
+  .chart-subtitle { font-size: 11px; color: var(--iron); margin-top: 2px; }
+  .period-tabs { display: flex; flex-wrap: wrap; background: var(--navy); border-radius: 8px; padding: 3px; gap: 2px; }
+  .period-tab { padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--iron); transition: all 0.2s; font-family: 'Tajawal', sans-serif; border: none; background: none; }
+  .period-tab.active { background: var(--amber); color: white; }
+  .chart-canvas-wrap { position: relative; min-height: 200px; flex: 1; display: flex; align-items: center; justify-content: center; }
+  .chart-canvas-wrap canvas { max-height: 240px; width: 100% !important; }
+  .chart-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 20px; color: var(--iron); font-size: 13px; text-align: center; }
+  .chart-empty-icon { font-size: 48px; opacity: 0.4; }
+  .chart-empty-text { max-width: 200px; line-height: 1.5; }
+  .table-empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 48px 24px; color: var(--iron); text-align: center; }
+  .table-empty-icon { font-size: 56px; opacity: 0.35; }
+  .table-empty-text { font-size: 14px; line-height: 1.6; }
+  .table-empty-cta { margin-top: 8px; }
+  .table-card { background: var(--glass); border: 1px solid var(--border-soft); border-radius: 16px; overflow: hidden; backdrop-filter: blur(20px); margin-bottom: 24px; }
+  .table-header { padding: 20px 24px; border-bottom: 1px solid var(--border-soft); display: flex; align-items: center; justify-content: space-between; }
+  .table-title { font-size: 15px; font-weight: 700; }
+  .table-count { font-size: 12px; color: var(--iron); }
+  .search-box { background: white; border: 1px solid var(--border-soft); border-radius: 9px; padding: 8px 14px; font-family: 'Tajawal', sans-serif; font-size: 13px; color: var(--white); outline: none; width: 220px; transition: border-color 0.2s; }
+  .search-box:focus { border-color: var(--border); }
+  .search-box::placeholder { color: var(--iron); }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: right; padding: 12px 20px; font-size: 11px; font-weight: 700; color: var(--iron); letter-spacing: 1px; text-transform: uppercase; background: var(--navy-light); border-bottom: 1px solid var(--border-soft); }
+  td { padding: 14px 20px; font-size: 13px; border-bottom: 1px solid rgba(136,150,167,0.08); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--amber-glow); }
+  .status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .status-active { background: rgba(46,204,113,0.12); color: var(--success); }
+  .status-transit { background: rgba(245,166,35,0.12); color: var(--amber); }
+  .status-pending { background: rgba(136,150,167,0.12); color: var(--iron-light); }
+  .status-danger { background: rgba(231,76,60,0.12); color: var(--danger); }
+  .truck-num { font-weight: 900; font-size: 14px; color: var(--amber); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .container-entry { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  @media (max-width: 600px) { .container-entry { grid-template-columns: 1fr 1fr; } }
+  .container-card {
+    background: white;
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    transition: all 0.2s;
+  }
+  .container-card:hover { border-color: var(--border); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  .container-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .container-card-title { font-size: 15px; font-weight: 800; color: var(--white); }
+  .container-card-update { padding: 6px 14px; font-size: 12px; }
+  .container-card-actions { display: flex; gap: 8px; align-items: center; }
+  .container-card-delete { padding: 6px 12px; font-size: 11px; background: rgba(231,76,60,0.12); color: var(--danger); border: 1px solid rgba(231,76,60,0.3); }
+  .container-card-delete:hover { background: rgba(231,76,60,0.2); }
+  .stage-row { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; padding: 10px; background: rgba(0,0,0,0.03); border-radius: 8px; }
+  @media (max-width: 600px) { .stage-row { grid-template-columns: 1fr 1fr; } }
+  .stage-row .form-input, .stage-row .form-select { padding: 8px 12px; font-size: 13px; }
+  .stage-del-btn { padding: 6px 10px; font-size: 11px; color: var(--danger); background: rgba(231,76,60,0.1); border: 1px solid rgba(231,76,60,0.2); border-radius: 6px; cursor: pointer; }
+  .cost-row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .cost-row .form-input, .cost-row .form-select { flex: 1; min-width: 100px; }
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-label { font-size: 12px; font-weight: 700; color: var(--iron-light); letter-spacing: 0.5px; }
+  .form-input, .form-select { background: white; border: 1px solid var(--border-soft); border-radius: 10px; padding: 12px 16px; font-family: 'Tajawal', sans-serif; font-size: 14px; color: var(--white); outline: none; transition: all 0.2s; width: 100%; }
+  .form-input:focus, .form-select:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(245,166,35,0.1); }
+  .form-input::placeholder { color: var(--iron); }
+  .form-select option { background: white; color: var(--white); }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border-soft); }
+  .section-title { font-size: 18px; font-weight: 900; }
+  .section-subtitle { font-size: 12px; color: var(--iron); margin-top: 3px; }
+  .salary-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 24px; }
+  .salary-card { background: var(--glass); border: 1px solid var(--border-soft); border-radius: 16px; padding: 22px; backdrop-filter: blur(20px); transition: all 0.25s; }
+  .salary-card:hover { border-color: var(--border); transform: translateY(-2px); }
+  .driver-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .driver-avatar { width: 44px; height: 44px; background: linear-gradient(135deg, var(--navy-light), var(--amber-glow)); border: 2px solid var(--border); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .driver-info .name { font-size: 14px; font-weight: 700; }
+  .driver-info .id { font-size: 11px; color: var(--iron); }
+  .salary-breakdown { border-top: 1px solid var(--border-soft); padding-top: 14px; }
+  .salary-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .salary-row .label { font-size: 12px; color: var(--iron); }
+  .salary-row .value { font-size: 13px; font-weight: 700; }
+  .salary-row .value.green { color: var(--success); }
+  .salary-row .value.red { color: var(--danger); }
+  .salary-row .value.amber { color: var(--amber); }
+  .salary-total { background: var(--amber-glow); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+  .salary-total .label { font-size: 13px; font-weight: 700; }
+  .salary-total .value { font-size: 18px; font-weight: 900; color: var(--amber); }
+  .fleet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .truck-card { background: var(--glass); border: 1px solid var(--border-soft); border-radius: 16px; padding: 22px; backdrop-filter: blur(20px); transition: all 0.25s; position: relative; overflow: hidden; }
+  .truck-card:hover { border-color: var(--border); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+  .truck-card.danger { border-color: rgba(231,76,60,0.4); }
+  .truck-card.danger::before { content: '⚠ تحتاج صيانة'; position: absolute; top: 14px; left: 14px; background: var(--danger); color: white; font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+  .truck-plate { font-size: 22px; font-weight: 900; color: var(--amber); margin-bottom: 4px; letter-spacing: 2px; }
+  .truck-model { font-size: 13px; color: var(--iron); margin-bottom: 16px; }
+  .truck-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .truck-stat { background: var(--navy); border-radius: 8px; padding: 10px 12px; }
+  .truck-stat .stat-label { font-size: 10px; color: var(--iron); margin-bottom: 4px; }
+  .truck-stat .stat-value { font-size: 14px; font-weight: 700; }
+  .progress-bar { height: 6px; background: var(--navy); border-radius: 3px; overflow: hidden; margin-top: 12px; }
+  .progress-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--amber), var(--amber-bright)); transition: width 1s ease; }
+  .progress-fill.danger { background: linear-gradient(90deg, var(--danger), #ff6b5b); }
+  .progress-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--iron); margin-top: 6px; }
+  .summary-row { display: flex; gap: 12px; margin-bottom: 24px; }
+  .summary-item { flex: 1; background: var(--navy); border: 1px solid var(--border-soft); border-radius: 12px; padding: 14px 16px; text-align: center; }
+  .summary-item .s-val { font-size: 20px; font-weight: 900; color: var(--amber); }
+  .summary-item .s-label { font-size: 11px; color: var(--iron); margin-top: 4px; }
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.4); backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: white; border: 1px solid var(--border-soft); border-radius: 20px; width: 90%; max-width: 580px; max-height: 85vh; overflow-y: auto; animation: modalIn 0.3s ease; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); color: var(--white); }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  .modal-header { padding: 24px 28px; border-bottom: 1px solid var(--border-soft); display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { font-size: 18px; font-weight: 900; }
+  .modal-body { padding: 24px 28px; }
+  .modal-footer { padding: 20px 28px; border-top: 1px solid var(--border-soft); display: flex; gap: 12px; justify-content: flex-end; }
+  .close-btn { width: 32px; height: 32px; background: var(--navy); border: 1px solid var(--border-soft); border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--iron); transition: all 0.2s; }
+  .close-btn:hover { color: var(--white); border-color: var(--border); }
+  .steps-track { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding: 16px; background: var(--navy); border-radius: 12px; }
+  .step-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .step-num { width: 36px; height: 36px; border-radius: 50%; background: var(--navy-light); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; color: var(--iron); }
+  .step-item.done .step-num, .step-item.active .step-num { background: var(--amber); border-color: var(--amber); color: white; }
+  .step-label { font-size: 12px; color: var(--iron); }
+  .step-item.done .step-label, .step-item.active .step-label { color: var(--amber); }
+  .step-line { flex: 1; height: 2px; background: var(--border); margin: 0 8px; max-width: 60px; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .detail-item { background: var(--navy); padding: 12px 16px; border-radius: 10px; }
+  .detail-item .label { font-size: 11px; color: var(--iron); margin-bottom: 4px; }
+  .detail-item .value { font-weight: 700; }
+  .cost-summary { background: linear-gradient(135deg, var(--amber-glow), transparent); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 16px; }
+  .cost-summary .cost-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; }
+  .cost-summary .cost-row .label { color: var(--iron); }
+  .cost-summary .cost-row .val { font-weight: 700; }
+  .cost-summary .cost-row.total { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 12px; font-size: 16px; }
+  .cost-summary .cost-row.total .val { font-size: 18px; font-weight: 900; color: var(--amber); }
+  .detail-item.full { grid-column: 1 / -1; }
+  .maint-section { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border-soft); }
+  .maint-section-title { font-size: 14px; font-weight: 700; color: var(--amber); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .maint-icon { font-size: 18px; }
+  .maint-form { background: var(--navy); border: 1px solid var(--border-soft); border-radius: 14px; padding: 20px; }
+  .maint-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .maint-form-row:last-of-type { margin-bottom: 0; }
+  .maint-submit { margin-top: 16px; width: 100%; }
+  .export-btns { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .export-btns .btn { flex: 1; min-width: 120px; }
+  .export-btns { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .export-btns .btn { flex: 1; min-width: 120px; }
+
+  /* متجاوب مع الشاشات */
+  @media (max-width: 1200px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .charts-grid { grid-template-columns: 1fr; }
+    .fleet-grid { grid-template-columns: repeat(2, 1fr); }
+    .salary-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 992px) {
+    .sidebar { width: 72px; padding: 0 8px; }
+    .sidebar .logo-text, .sidebar .logo-sub, .sidebar .nav-label, .sidebar .user-name, .sidebar .user-role { display: none; }
+    .sidebar .logo-mark { justify-content: center; }
+    .sidebar .logo-icon { margin: 0; }
+    .sidebar .nav-item { justify-content: center; padding: 12px 8px; }
+    .sidebar .nav-icon { margin: 0; }
+    .sidebar .user-card { flex-direction: column; }
+    .main { margin-right: 72px; }
+    .page { padding: 20px 16px; }
+    .topbar { padding: 0 16px; }
+    .section-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  }
+  .menu-toggle { display: none; background: var(--glass); border: 1px solid var(--border-soft); color: var(--white); width: 40px; height: 40px; border-radius: 10px; font-size: 20px; cursor: pointer; margin-left: 12px; }
+  @media (max-width: 768px) {
+    .menu-toggle { display: flex; align-items: center; justify-content: center; }
+    .sidebar { position: fixed; right: 0; top: 0; width: 260px; max-width: 85vw; transform: translateX(100%); transition: transform 0.3s; box-shadow: -10px 0 30px rgba(0,0,0,0.5); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-right: 0; width: 100%; max-width: 100vw; }
+    .topbar { height: 60px; padding: 0 12px; }
+    .page-title { font-size: 18px; }
+    .page { padding: 16px 12px; }
+    .kpi-grid { grid-template-columns: 1fr; gap: 12px; }
+    .kpi-card { padding: 16px 18px; }
+    .kpi-value { font-size: 24px; }
+    .table-card { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { min-width: 600px; }
+    .table-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .detail-grid { grid-template-columns: 1fr; }
+    .modal { width: 95%; max-height: 90vh; margin: 12px; }
+    .modal-header, .modal-body, .modal-footer { padding: 16px 20px; }
+    .checklist-row, .salary-checklist-header { padding: 12px 16px; }
+    .checklist-header-row { padding: 8px 16px; }
+    .fleet-grid { grid-template-columns: 1fr; }
+    .summary-row { flex-wrap: wrap; }
+    .summary-item { min-width: 80px; }
+    .charts-grid { grid-template-columns: 1fr; }
+    .chart-card { min-height: 260px; }
+  }
+  @media (max-width: 480px) {
+    .main { padding-bottom: max(0px, env(safe-area-inset-bottom)); }
+    .topbar-actions .btn { padding: 8px 14px; font-size: 12px; }
+    .btn { padding: 8px 14px; font-size: 12px; }
+    .steps-track { padding: 12px; }
+    .step-num { width: 28px; height: 28px; font-size: 12px; }
+    .page { padding: 12px 10px; }
+    .chart-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .period-tabs { width: 100%; }
+    .search-box { width: 100%; max-width: 100%; }
+    .chart-card { min-height: 240px; padding: 18px; }
+    .chart-empty { padding: 24px 16px; font-size: 12px; }
+    .chart-empty-icon { font-size: 40px; }
+    .table-empty-state { padding: 32px 16px; }
+    .table-empty-icon { font-size: 44px; }
+  }
+</style>
+</head>
+<body>
+<div id="fileWarning" style="display:none;position:fixed;top:0;left:0;right:0;background:linear-gradient(90deg,#e74c3c,#c0392b);color:white;padding:12px 24px;text-align:center;font-weight:700;z-index:9999;font-size:14px;">
+  ⚠ افتح الرابط: <a href="http://localhost:3000/" style="color:#fff;text-decoration:underline;">http://localhost:3000/</a>
+</div>
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">
+      <div class="logo-icon">🚛</div>
+      <div class="logo-text">TMS Pro</div>
+    </div>
+    <div class="logo-sub">نظام إدارة النقل الجمركي</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">
+      <span class="nav-label">الرئيسية</span>
+      <div class="nav-item active" data-page="dashboard" onclick="showPage('dashboard',this)">
+        <span class="nav-icon">📊</span> لوحة التحكم
+      </div>
+    </div>
+    <div class="nav-section">
+      <span class="nav-label">العمليات</span>
+      <div class="nav-item" data-page="shipments" onclick="showPage('shipments',this)">
+        <span class="nav-icon">📦</span> الشحنات والرحلات
+      </div>
+      <div class="nav-item" data-page="customs" onclick="showPage('customs',this)">
+        <span class="nav-icon">📋</span> البيانات الجمركية
+      </div>
+    </div>
+    <div class="nav-section">
+      <span class="nav-label">الموارد</span>
+      <div class="nav-item" data-page="drivers" onclick="showPage('drivers',this)">
+        <span class="nav-icon">👤</span> إدارة السائقين
+      </div>
+      <div class="nav-item" data-page="fleet" onclick="showPage('fleet',this)">
+        <span class="nav-icon">🚛</span> إدارة الأسطول
+      </div>
+    </div>
+    <div class="nav-section">
+      <span class="nav-label">المالية</span>
+      <div class="nav-item" data-page="salary" onclick="showPage('salary',this)">
+        <span class="nav-icon">💰</span> الرواتب والسلف
+      </div>
+      <div class="nav-item" data-page="expenses" onclick="showPage('expenses',this)">
+        <span class="nav-icon">⛽</span> المصاريف التشغيلية
+      </div>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar" id="userAvatar">م</div>
+      <div><div class="user-name" id="userName">المدير</div><div class="user-role" id="userRole">—</div></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <button class="menu-toggle" type="button" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="القائمة">☰</button>
+    <div class="page-title" id="pageTitle">لوحة <span>التحكم</span></div>
+    <div class="topbar-actions">
+      <button class="btn btn-primary" type="button" onclick="openModal('addShipment')">+ شحنة جديدة</button>
+    </div>
+  </header>
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page active">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">إجمالي الأرباح</div><div class="kpi-value" id="kpiProfit">— <span class="unit">ر.س</span></div><div class="kpi-change up">من قاعدة البيانات</div><div class="kpi-icon">💰</div></div>
+      <div class="kpi-card"><div class="kpi-label">إجمالي التكاليف</div><div class="kpi-value">— <span class="unit">ر.س</span></div><div class="kpi-change up">من قاعدة البيانات</div><div class="kpi-icon">💹</div></div>
+      <div class="kpi-card"><div class="kpi-label">إجمالي الرحلات</div><div class="kpi-value">— <span class="unit">رحلة</span></div><div class="kpi-change up">من قاعدة البيانات</div><div class="kpi-icon">🗺️</div></div>
+      <div class="kpi-card"><div class="kpi-label">إجمالي الردود</div><div class="kpi-value">— <span class="unit">رد</span></div><div class="kpi-change up">من قاعدة البيانات</div><div class="kpi-icon">🔄</div></div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card chart-revenue">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">الإيرادات مقابل التكاليف</div>
+            <div class="chart-subtitle">المقارنة الشهرية لهذا العام</div>
+          </div>
+          <div class="period-tabs">
+            <button class="period-tab" type="button" onclick="switchChart('week',this)">أسبوع</button>
+            <button class="period-tab active" type="button" onclick="switchChart('month',this)">شهر</button>
+            <button class="period-tab" type="button" onclick="switchChart('3months',this)">3 شهور</button>
+            <button class="period-tab" type="button" onclick="switchChart('6months',this)">6 شهور</button>
+            <button class="period-tab" type="button" onclick="switchChart('year',this)">سنة</button>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap" id="revenueChartWrap">
+          <div class="chart-empty" id="revenueChartEmpty" style="display:none;position:absolute;inset:0;">
+            <span class="chart-empty-icon">📊</span>
+            <span class="chart-empty-text">لا توجد إيرادات أو تكاليف مسجلة. أضف شحنات ومصاريف.</span>
+          </div>
+          <canvas id="revenueChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card chart-returns">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">توزيع الردود</div>
+            <div class="chart-subtitle">حسب الشاحنة</div>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap" id="returnsChartWrap">
+          <div class="chart-empty" id="returnsChartEmpty" style="display:none;position:absolute;inset:0;">
+            <span class="chart-empty-icon">🔄</span>
+            <span class="chart-empty-text">لا توجد ردود مسجلة في الشحنات.</span>
+          </div>
+          <canvas id="returnsChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-header">
+        <div><div class="table-title">آخر الشحنات</div><div class="table-count" id="shipmentsCount">— شحنة</div></div>
+        <div style="display:flex;gap:10px;"><input class="search-box" type="text" placeholder="🔍  ابحث..." id="searchShipments"></div>
+      </div>
+      <table>
+        <thead><tr><th>رقم البيان</th><th>السائق</th><th>الشاحنة</th><th>المسار</th><th>صافي الربح</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody id="dashboardShipmentsBody"><tr><td colspan="7" style="text-align:center;padding:32px;color:var(--iron);">جاري التحميل...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FLEET -->
+  <div id="page-fleet" class="page">
+    <div class="section-header">
+      <div><div class="section-title">إدارة الأسطول</div><div class="section-subtitle" id="fleetSubtitle">— شاحنات</div></div>
+      <button class="btn btn-primary" type="button" onclick="openModal('addTruck')">+ إضافة شاحنة</button>
+    </div>
+    <div class="summary-row">
+      <div class="summary-item"><div class="s-val" id="fleetActive">—</div><div class="s-label">شاحنات نشطة</div></div>
+      <div class="summary-item"><div class="s-val" id="fleetMaintenance">—</div><div class="s-label">في الصيانة</div></div>
+      <div class="summary-item"><div class="s-val">—</div><div class="s-label">معدل التشغيل</div></div>
+      <div class="summary-item"><div class="s-val" style="color:var(--danger)" id="fleetAlert">—</div><div class="s-label">تحتاج مراجعة</div></div>
+    </div>
+    <div class="fleet-grid" id="fleetGrid"><div style="padding:32px;text-align:center;color:var(--iron);">جاري التحميل...</div></div>
+  </div>
+
+  <!-- DRIVERS -->
+  <div id="page-drivers" class="page">
+    <div class="section-header">
+      <div><div class="section-title">إدارة السائقين</div><div class="section-subtitle" id="driversSubtitle">— سائق</div></div>
+      <button class="btn btn-primary" type="button" onclick="openModal('addDriver')">+ إضافة سائق</button>
+    </div>
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-title">قائمة السائقين</div>
+        <input class="search-box" type="text" placeholder="🔍  ابحث باسم السائق..." id="searchDrivers">
+      </div>
+      <table>
+        <thead><tr><th>السائق</th><th>رقم الجوال</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody id="driversTableBody"><tr><td colspan="4" style="text-align:center;padding:32px;color:var(--iron);">جاري التحميل...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SALARY -->
+  <div id="page-salary" class="page">
+    <div class="section-header">
+      <div><div class="section-title">الرواتب والسلف</div><div class="section-subtitle">تسجيل تسليم الرواتب أسبوعياً</div></div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <label class="form-label" style="margin:0;">أسبوع:</label>
+        <input type="date" id="salaryWeekStart" onchange="loadSalaryTable()" style="padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--navy);color:var(--white);">
+        <button class="btn btn-primary" type="button" onclick="loadSalaryTable()">🔄 تحديث</button>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-header"><div class="table-title">السائقون — تسجيل الراتب</div></div>
+      <table>
+        <thead><tr><th>السائق</th><th>المبلغ (ر.س)</th><th>تاريخ التسليم</th><th>إجراء</th></tr></thead>
+        <tbody id="salaryTableBody"><tr><td colspan="4" style="text-align:center;padding:32px;color:var(--iron);">جاري التحميل...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- EXPENSES -->
+  <div id="page-expenses" class="page">
+    <div class="section-header">
+      <div><div class="section-title">المصاريف التشغيلية</div><div class="section-subtitle">من قاعدة البيانات</div></div>
+      <button class="btn btn-primary" type="button" onclick="openModal('addExpense')">+ إضافة مصروف</button>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">إجمالي الوقود</div><div class="kpi-value" id="expFuel">— <span class="unit">ر.س</span></div><div class="kpi-icon">⛽</div></div>
+      <div class="kpi-card"><div class="kpi-label">إجمالي المصاريف</div><div class="kpi-value" id="expTotal">— <span class="unit">ر.س</span></div><div class="kpi-icon">📊</div></div>
+    </div>
+    <div class="table-card">
+      <div class="table-header"><div class="table-title">سجل المصاريف والشحنات</div></div>
+      <table>
+        <thead><tr><th>التاريخ</th><th>السائق</th><th>الشاحنة</th><th>المسار / النوع</th><th>المبلغ (ر.س)</th></tr></thead>
+        <tbody id="expensesBody"><tr><td colspan="5" style="text-align:center;padding:24px;color:var(--iron);">جاري التحميل...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SHIPMENTS -->
+  <div id="page-shipments" class="page">
+    <div class="section-header">
+      <div><div class="section-title">الشحنات والرحلات</div><div class="section-subtitle">من قاعدة البيانات</div></div>
+      <button class="btn btn-primary" type="button" onclick="openModal('addShipment')">+ إنشاء شحنة جديدة</button>
+    </div>
+    <div class="summary-row">
+      <div class="summary-item"><div class="s-val" style="color:var(--success)" id="shipCompleted">—</div><div class="s-label">مكتملة</div></div>
+      <div class="summary-item"><div class="s-val" style="color:var(--amber)" id="shipTransit">—</div><div class="s-label">في الطريق</div></div>
+      <div class="summary-item"><div class="s-val" style="color:var(--iron)" id="shipPending">—</div><div class="s-label">قيد الانتظار</div></div>
+    </div>
+    <div class="table-card">
+      <div class="table-header"><div class="table-title">جميع الشحنات</div><input class="search-box" type="text" placeholder="🔍  ابحث..."></div>
+      <table>
+        <thead><tr><th>رقم البيان</th><th>السائق</th><th>الشاحنة</th><th>المسار</th><th>التاريخ</th><th>المبلغ</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody id="shipmentsTableBody"><tr><td colspan="8" style="text-align:center;padding:24px;color:var(--iron);">جاري التحميل...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CUSTOMS -->
+  <div id="page-customs" class="page">
+    <div class="section-header">
+      <div><div class="section-title">البيانات الجمركية</div><div class="section-subtitle">من قاعدة البيانات</div></div>
+    </div>
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-title">قائمة الشحنات</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input class="search-box" type="text" id="customsBayanSearch" placeholder="🔍 ابحث برقم البيان الجمركي..." style="min-width:200px;" onkeypress="if(event.key==='Enter')searchCustomsByBayan()">
+          <button class="btn btn-primary" type="button" onclick="searchCustomsByBayan()">بحث</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>رقم البيان</th><th>السائق</th><th>المسار</th><th>التاريخ</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody id="customsTableBody"><tr><td colspan="6" style="text-align:center;padding:24px;color:var(--iron);">جاري التحميل...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-addShipment">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">📦 إنشاء شحنة جديدة</div><div class="close-btn" onclick="closeModal('addShipment')">✕</div></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">رقم البيان الجمركي</label><input class="form-input" type="text" id="addShipCustoms" placeholder="BYN-XXXXX"></div>
+        <div class="form-group"><label class="form-label">تاريخ الانطلاق</label><input class="form-input" type="date" id="addShipStartDate"></div>
+        <div class="form-group"><label class="form-label">اختر السائق</label><select class="form-select" id="addShipDriver"><option value="">جاري التحميل...</option></select></div>
+        <div class="form-group"><label class="form-label">اختر الشاحنة</label><select class="form-select" id="addShipTruck"><option value="">جاري التحميل...</option></select></div>
+        <div class="form-group"><label class="form-label">موقع الانطلاق</label><input class="form-input" type="text" id="addShipDeparture" placeholder="مثال: ميناء جدة الإسلامي"></div>
+        <div class="form-group"><label class="form-label">موقع الوصول</label><input class="form-input" type="text" id="addShipArrival" placeholder="مثال: مستودع الرياض الصناعي"></div>
+        <div class="form-group"><label class="form-label">مبلغ الإيراد (ر.س)</label><input class="form-input" type="number" id="addShipRevenue" placeholder="0" min="0" step="0.01"></div>
+        <div class="form-group"><label class="form-label">عدد الردود المتوقعة</label><input class="form-input" type="number" id="addShipRedos" placeholder="0" min="0"></div>
+        <div class="form-group"><label class="form-label">تكلفة الرد الواحد (ر.س)</label><input class="form-input" type="number" id="addShipRedoCost" placeholder="960" min="0" step="0.01"></div>
+        <div class="form-group"><label class="form-label">ديزل (ر.س)</label><input class="form-input" type="number" id="addShipFuelCost" placeholder="0" min="0" step="0.01"></div>
+        <div class="form-group full"><label class="form-label">اسم المورد أو المخلص الجمركي</label><input class="form-input" type="text" id="addShipSupplier" placeholder="اسم المورد أو المخلص الجمركي"></div>
+        <div class="form-group full"><label class="form-label">تفاصيل الحاويات (Containers)</label>
+          <div id="addContainersArea" style="background: var(--navy-light); padding: 15px; border-radius: 10px; border: 1px dashed var(--border);">
+            <div class="container-card">
+              <div class="container-card-header">
+                <span class="container-card-title" data-c="cardTitle">📦 حاوية #1</span>
+                <button class="btn container-card-delete" type="button" data-action="delete-container">حذف</button>
+              </div>
+              <div class="container-entry">
+                <select class="form-select" data-c="driver" title="سائق الحاوية"><option value="">اختر السائق</option></select>
+                <input class="form-input" placeholder="رقم الحاوية" data-c="number">
+                <input class="form-input" placeholder="المسار (من - إلى)" data-c="route">
+                <input class="form-input" placeholder="محطات التوقف (مفصولة بفاصلة)" data-c="stops" style="grid-column: 1 / -1;">
+                <select class="form-select" data-c="status"><option value="delivered">تم الوصول</option><option value="transit">في الطريق</option><option value="pending">انتظار</option></select>
+                <input class="form-input" placeholder="موقع الحاوية الحالي" data-c="currentLocation">
+                <input class="form-input" type="date" placeholder="تاريخ التحميل" data-c="placedDate">
+              <div class="container-costs-wrap" style="grid-column: 1 / -1;">
+                <div class="form-label" style="margin-bottom:8px;">التكاليف</div>
+                <div class="costs-list" data-c="costsList"></div>
+                <button class="btn btn-ghost" type="button" style="font-size: 11px; margin-top: 8px;" onclick="addCostEntry(this)">+ إضافة تكلفة</button>
+              </div>
+              <div class="container-stages-wrap" style="grid-column: 1 / -1; margin-top: 12px;">
+                <div class="form-label" style="margin-bottom:8px;">مراحل النقل (سائق → مخزن → سائق ثاني)</div>
+                <div class="stages-list" data-c="stagesList"></div>
+                <button class="btn btn-ghost" type="button" style="font-size: 11px; margin-top: 8px;" data-action="add-stage">+ إضافة مرحلة نقل</button>
+              </div>
+              </div>
+            </div>
+            <button class="btn btn-ghost" type="button" id="addContainerBtnAdd" style="width: 100%; font-size: 11px;" data-action="add-container-add">+ إضافة حاوية أخرى</button>
+          </div>
+        </div>
+        <div class="form-group full"><label class="form-label">ملاحظات</label><input class="form-input" type="text" id="addShipNotes" placeholder="أي ملاحظات إضافية للرحلة..."></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" type="button" onclick="closeModal('addShipment')">إلغاء</button><button class="btn btn-primary" type="button" onclick="saveShipment()">✓ حفظ الشحنة</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-addDriver">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">👤 إضافة سائق جديد</div><div class="close-btn" onclick="closeModal('addDriver')">✕</div></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label class="form-label">الاسم الكامل</label><input class="form-input" id="addDriverName" placeholder="الاسم الرباعي"></div>
+        <div class="form-group"><label class="form-label">رقم الجوال</label><input class="form-input" id="addDriverPhone" placeholder="+966 5X XXX XXXX"></div>
+        <div class="form-group full"><label class="form-label">الشاحنة المسندة</label><select class="form-select" id="addDriverTruckSelect"><option value="">جاري التحميل...</option></select></div>
+        <div class="form-group"><label class="form-label">اسم البنك</label><input class="form-input" id="addDriverBankName" placeholder="مصرف الراجحي"></div>
+        <div class="form-group"><label class="form-label">اسم الحساب</label><input class="form-input" id="addDriverAccountName" placeholder="MUHAMMAD NAVEED..."></div>
+        <div class="form-group full"><label class="form-label">IBAN</label><input class="form-input" id="addDriverIban" placeholder="SA96..."></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" type="button" onclick="closeModal('addDriver')">إلغاء</button><button class="btn btn-primary" type="button" onclick="saveDriver()">✓ حفظ السائق</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-addTruck">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">🚛 إضافة شاحنة جديدة</div><div class="close-btn" onclick="closeModal('addTruck')">✕</div></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">رقم اللوحة</label><input class="form-input" placeholder="XXX-XXXX"></div>
+        <div class="form-group"><label class="form-label">الموديل والماركة</label><input class="form-input" placeholder="Volvo FH16 2023"></div>
+        <div class="form-group"><label class="form-label">عداد الكيلومترات الحالي</label><input class="form-input" type="number" placeholder="0"></div>
+        <div class="form-group"><label class="form-label">تاريخ آخر فحص دوري</label><input class="form-input" type="date"></div>
+        <div class="form-group"><label class="form-label">كم تغيير الزيت التالي</label><input class="form-input" type="number" placeholder="5000"></div>
+        <div class="form-group"><label class="form-label">تاريخ التسجيل</label><input class="form-input" type="date" value="2026-02-28"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" type="button" onclick="closeModal('addTruck')">إلغاء</button><button class="btn btn-primary" type="button" onclick="saveTruck()">✓ حفظ الشاحنة</button></div>
+  </div>
+</div>
+
+<!-- إضافة مصروف -->
+<div class="modal-overlay" id="modal-addExpense">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">⛽ إضافة مصروف</div><div class="close-btn" onclick="closeModal('addExpense')">✕</div></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label class="form-label">الشاحنة</label><select class="form-select" id="expenseTruck"><option value="">جاري التحميل...</option></select></div>
+        <div class="form-group"><label class="form-label">مبلغ البنزين (ر.س)</label><input class="form-input" type="number" id="expenseAmount" placeholder="0" min="0"></div>
+        <div class="form-group"><label class="form-label">التاريخ</label><input class="form-input" type="date" id="expenseDate"></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('addExpense')">إلغاء</button><button class="btn btn-primary" onclick="saveExpense()">حفظ</button></div>
+  </div>
+</div>
+
+<!-- تعديل السائق -->
+<div class="modal-overlay" id="modal-editDriver">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">✏️ تعديل بيانات السائق</div><div class="close-btn" onclick="closeModal('editDriver')">✕</div></div>
+    <div class="modal-body">
+      <input type="hidden" id="editDriverId">
+      <div class="form-grid">
+        <div class="form-group full"><label class="form-label">الاسم الكامل</label><input class="form-input" id="editDriverName" placeholder="الاسم الرباعي"></div>
+        <div class="form-group"><label class="form-label">رقم الجوال</label><input class="form-input" id="editDriverPhone" placeholder="+966 5X XXX XXXX"></div>
+        <div class="form-group full"><label class="form-label">الحالة</label><select class="form-select" id="editDriverStatus"><option value="active">نشط</option><option value="inactive">غير نشط</option></select></div>
+        <div class="form-group"><label class="form-label">اسم البنك</label><input class="form-input" id="editDriverBankName" placeholder="مصرف الراجحي"></div>
+        <div class="form-group"><label class="form-label">اسم الحساب</label><input class="form-input" id="editDriverAccountName" placeholder="MUHAMMAD NAVEED..."></div>
+        <div class="form-group full"><label class="form-label">IBAN</label><input class="form-input" id="editDriverIban" placeholder="SA96..."></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('editDriver')">إلغاء</button><button class="btn btn-primary" onclick="updateDriver()">✓ حفظ التعديلات</button></div>
+  </div>
+</div>
+
+<!-- تفاصيل الشحنة (خطوات + تكلفة) -->
+<div class="modal-overlay" id="modal-shipmentDetail">
+  <div class="modal" style="max-width:720px; max-height:90vh;">
+    <div class="modal-header"><div class="modal-title">📦 تفاصيل الشحنة</div><div class="close-btn" onclick="closeModal('shipmentDetail')">✕</div></div>
+    <div class="modal-body">
+      <div class="steps-track">
+        <div class="step-item done" id="step1"><span class="step-num">1</span><span class="step-label">إنشاء</span></div>
+        <div class="step-line"></div>
+        <div class="step-item" id="step2"><span class="step-num">2</span><span class="step-label">في الطريق</span></div>
+        <div class="step-line"></div>
+        <div class="step-item" id="step3"><span class="step-num">3</span><span class="step-label">مكتملة</span></div>
+      </div>
+      <div class="form-grid" style="margin-bottom:20px" id="shipmentUpdateForm">
+        <div class="form-group full">
+          <label class="form-label">تفاصيل الحاويات (Containers)</label>
+          <div id="containers-area" style="background: var(--navy-light); padding: 15px; border-radius: 10px; border: 1px dashed var(--border);">
+            <div class="container-card">
+              <div class="container-card-header">
+                <span class="container-card-title" data-c="cardTitle">📦 حاوية #1</span>
+                <div class="container-card-actions">
+                  <button class="btn btn-primary container-card-update" type="button" data-action="update-container">تحديث</button>
+                  <button class="btn container-card-delete" type="button" data-action="delete-container">حذف</button>
+                </div>
+              </div>
+              <div class="container-entry">
+                <select class="form-select" data-c="driver" title="سائق الحاوية"><option value="">اختر السائق</option></select>
+                <input class="form-input" placeholder="رقم الحاوية" data-c="number">
+                <input class="form-input" placeholder="المسار (من - إلى)" data-c="route">
+                <input class="form-input" placeholder="محطات التوقف (مفصولة بفاصلة)" data-c="stops" style="grid-column: 1 / -1;">
+                <select class="form-select" data-c="status">
+                  <option value="delivered">تم الوصول</option>
+                  <option value="transit">في الطريق</option>
+                  <option value="pending">انتظار</option>
+                </select>
+                <input class="form-input" placeholder="موقع الحاوية الحالي" data-c="currentLocation">
+                <input class="form-input" type="date" placeholder="تاريخ التحميل" data-c="placedDate">
+                <div class="container-costs-wrap" style="grid-column: 1 / -1;">
+                  <div class="form-label" style="margin-bottom:8px;">التكاليف</div>
+                  <div class="costs-list" data-c="costsList"></div>
+                  <button class="btn btn-ghost" type="button" style="font-size: 11px; margin-top: 8px;" onclick="addCostEntry(this)">+ إضافة تكلفة</button>
+                </div>
+                <div class="container-stages-wrap" style="grid-column: 1 / -1; margin-top: 12px;">
+                  <div class="form-label" style="margin-bottom:8px;">مراحل النقل (سائق → مخزن → سائق ثاني)</div>
+                  <div class="stages-list" data-c="stagesList"></div>
+                  <button class="btn btn-ghost" type="button" style="font-size: 11px; margin-top: 8px;" data-action="add-stage">+ إضافة مرحلة نقل</button>
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-ghost" type="button" id="addContainerBtn" style="width: 100%; font-size: 11px;" data-action="add-container">+ إضافة حاوية أخرى</button>
+          </div>
+        </div>
+      </div>
+      <div class="detail-grid" id="shipmentDetailContent"></div>
+      <div class="cost-summary" id="shipmentCostSummary"></div>
+      <div class="export-btns">
+        <button class="btn btn-primary" onclick="copyShipmentToClipboard()">📋 نسخ الشحنة</button>
+        <button class="btn btn-ghost" onclick="exportShipmentAsText()">📄 تصدير كنص</button>
+        <button class="btn btn-ghost" onclick="exportShipmentAsExcel()">📊 تصدير Excel</button>
+        <button class="btn" style="background:var(--danger);color:white;margin-right:auto;" onclick="deleteShipment()">🗑 حذف الشحنة</button>
+      </div>
+      <div class="form-grid" style="margin-top:16px">
+        <div class="form-group"><label class="form-label">ديزل (ر.س)</label><input class="form-input" type="number" id="shipDieselAmount" placeholder="المبلغ" min="0" step="0.01"></div>
+        <div class="form-group"><label class="form-label">مبلغ الإيراد (ر.س)</label><input class="form-input" type="number" id="shipRevenueAmount" placeholder="0" min="0" step="0.01"></div>
+        <div class="form-group"><label class="form-label">تاريخ الوصول</label><input class="form-input" type="date" id="shipEndDate"></div>
+        <div class="form-group"><label class="form-label">عدد الردود</label><input class="form-input" type="number" id="shipExpectedRedos" placeholder="0" min="0"></div>
+        <div class="form-group"><label class="form-label">تكلفة الرد (ر.س)</label><input class="form-input" type="number" id="shipRedoCost" placeholder="0" min="0" step="0.01"></div>
+        <div class="form-group full" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="shipRevenueIncludesRedo"> الإيراد الإجمالي شامل تكلفة الرد (لا تضف الردود منفصلة)</label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="shipDivideRevenueByContainers"> قسّم إجمالي الإيراد على عدد الحاويات</label>
+        </div>
+        <div class="form-group full"><label class="form-label">تحديث الحالة</label>
+          <select class="form-select" id="shipStatus"><option value="pending">قيد الانتظار</option><option value="transit">في الطريق</option><option value="completed">مكتملة</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('shipmentDetail')">إغلاق</button><button class="btn btn-primary" onclick="updateShipmentFromModal()">✓ حفظ التحديثات</button></div>
+  </div>
+</div>
+
+<!-- تفاصيل الشاحنة (صيانة، زيت، تكاليف) -->
+<div class="modal-overlay" id="modal-truckDetail">
+  <div class="modal" style="max-width:720px">
+    <div class="modal-header"><div class="modal-title">🚛 تفاصيل الشاحنة</div><div class="close-btn" onclick="closeModal('truckDetail')">✕</div></div>
+    <div class="modal-body">
+      <div id="truckDetailContent"></div>
+      <div class="maint-section">
+        <div class="maint-section-title"><span class="maint-icon">🔧</span> إضافة سجل صيانة جديد</div>
+        <div class="maint-form">
+          <div class="maint-form-row">
+            <div class="form-group"><label class="form-label">نوع الصيانة</label><input class="form-input" type="text" id="truckMaintType" placeholder="مثال: تغيير زيت، فحص دوري"></div>
+            <div class="form-group"><label class="form-label">التكلفة (ر.س)</label><input class="form-input" type="number" id="truckMaintCost" placeholder="0" min="0"></div>
+          </div>
+          <div class="maint-form-row">
+            <div class="form-group"><label class="form-label">تاريخ الصيانة</label><input class="form-input" type="date" id="truckMaintDate"></div>
+            <div class="form-group"><label class="form-label">عداد الكيلومترات عند الصيانة</label><input class="form-input" type="number" id="truckMaintKm" placeholder="0" min="0"></div>
+          </div>
+          <button class="btn btn-primary maint-submit" onclick="addTruckMaintenance()"><span>✓</span> إضافة السجل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// تحميل Chart.js بشكل غير متزامن حتى لا يحجب الصفحة
+(function(){
+  var s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js';
+  s.async=true;
+  s.onload=function(){ if(typeof window.initCharts==='function') window.initCharts(); };
+  document.head.appendChild(s);
+})();
+
+// تعريض الدوال للاستخدام في onclick
+window.showPage = function(id, el) {
+  if (!id) return;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  var page = document.getElementById('page-' + id);
+  if (page) page.classList.add('active');
+  if (el) el.classList.add('active');
+  var titleEl = document.getElementById('pageTitle');
+  if (titleEl) titleEl.innerHTML = (pageTitleMap||{})[id] || id;
+};
+window.openModal = function(id, extra) {
+      var m = document.getElementById('modal-' + id);
+      if (m) {
+        m.classList.add('open');
+        if (id === 'addDriver') populateDriverTrucks();
+        if (id === 'addExpense') populateExpenseTrucks();
+        if (id === 'addShipment') {
+          var d = document.getElementById('addShipStartDate');
+          if (d && !d.value) d.value = new Date().toISOString().slice(0, 10);
+          populateContainerDriverOptions('addContainersArea');
+        }
+        if (id === 'editDriver' && extra) { openEditDriver(extra); }
+        if (id === 'shipmentDetail' && extra) { openShipmentDetail(extra); }
+        if (id === 'truckDetail' && extra) { openTruckDetail(extra); }
+      }
+    };
+window.closeModal = function(id) { var m = document.getElementById('modal-' + id); if (m) m.classList.remove('open'); };
+window.exportData = function() { alert('✅ جارٍ تصدير البيانات إلى Excel...'); };
+window.generatePayroll = function() { alert('✅ تم توليد مسير الرواتب!'); };
+
+// عنوان API
+const API = (!window.location.origin || window.location.origin === 'null' || window.location.protocol === 'file:')
+  ? 'http://localhost:3000' : window.location.origin;
+// تنبيه عند فتح الملف مباشرة
+if (!window.location.origin || window.location.origin === 'null' || window.location.protocol === 'file:') {
+  var w = document.getElementById('fileWarning');
+  if (w) w.style.display = 'block';
+}
+
+const pageTitleMap = {
+  dashboard: 'لوحة <span>التحكم</span>',
+  fleet: 'إدارة <span>الأسطول</span>',
+  drivers: 'إدارة <span>السائقين</span>',
+  salary: '<span>الرواتب</span> والسلف',
+  expenses: 'المصاريف <span>التشغيلية</span>',
+  shipments: 'الشحنات <span>والرحلات</span>',
+  customs: 'البيانات <span>الجمركية</span>',
+};
+
+function showPage(id, el) { window.showPage(id, el); }
+function openModal(id) { window.openModal(id); }
+function closeModal(id) { window.closeModal(id); }
+
+async function saveShipment() {
+  const driverId = document.getElementById('addShipDriver')?.value;
+  const truckId = document.getElementById('addShipTruck')?.value;
+  const departure = document.getElementById('addShipDeparture')?.value?.trim() || '';
+  const arrival = document.getElementById('addShipArrival')?.value?.trim() || '';
+  const startDate = document.getElementById('addShipStartDate')?.value || null;
+  const customsNumber = document.getElementById('addShipCustoms')?.value?.trim() || null;
+  const revenueAmount = document.getElementById('addShipRevenue')?.value;
+  const expectedRedos = document.getElementById('addShipRedos')?.value;
+  const redoCostPerUnit = document.getElementById('addShipRedoCost')?.value;
+  const fuelCost = document.getElementById('addShipFuelCost')?.value;
+  const supplierOrBroker = document.getElementById('addShipSupplier')?.value?.trim() || null;
+  const notes = document.getElementById('addShipNotes')?.value?.trim() || null;
+  if (!driverId || !truckId) {
+    alert('اختر السائق والشاحنة.\n\nإذا كانت القوائم فارغة، أضف سائقاً وشاحنة أولاً من القوائم الجانبية.');
+    return;
+  }
+  try {
+    const base = API || window.location.origin;
+    var containers = getContainersFromAddForm();
+    const res = await fetch(base + '/api/shipments', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        driver_id: +driverId, truck_id: +truckId,
+        customs_number: customsNumber,
+        departure_location: departure, arrival_location: arrival,
+        start_date: startDate, status: 'pending',
+        revenue_amount: revenueAmount ? parseFloat(revenueAmount) : 0,
+        expected_redos: expectedRedos ? parseInt(expectedRedos, 10) : 0,
+        redo_cost_per_unit: redoCostPerUnit ? parseFloat(redoCostPerUnit) : 0,
+        fuel_cost: fuelCost ? parseFloat(fuelCost) : 0,
+        supplier_or_customs_broker: supplierOrBroker,
+        notes: notes,
+        containers: containers,
+      }),
+    });
+    if (res.ok) { closeModal('addShipment'); loadDashboardData(); alert('تم حفظ الشحنة'); }
+    else alert('خطأ: ' + (await res.json()).error);
+  } catch (e) { alert('خطأ في الاتصال'); }
+}
+
+async function saveDriver() {
+  const full_name = document.getElementById('addDriverName')?.value?.trim();
+  const phone = document.getElementById('addDriverPhone')?.value?.trim();
+  const bank_name = document.getElementById('addDriverBankName')?.value?.trim() || null;
+  const account_name = document.getElementById('addDriverAccountName')?.value?.trim() || null;
+  const iban = document.getElementById('addDriverIban')?.value?.trim() || null;
+  if (!full_name || !phone) { alert('الاسم ورقم الجوال مطلوبان'); return; }
+  try {
+    const base = API || window.location.origin;
+    const res = await fetch(base + '/api/drivers', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ full_name, phone, bank_name, account_name, iban }),
+    });
+    if (res.ok) { closeModal('addDriver'); loadDashboardData(); alert('تم حفظ السائق'); }
+    else alert('خطأ: ' + (await res.json()).error);
+  } catch (e) { alert('خطأ في الاتصال'); }
+}
+
+function openEditDriver(d) {
+  document.getElementById('editDriverId').value = d.id;
+  document.getElementById('editDriverName').value = d.full_name || '';
+  document.getElementById('editDriverPhone').value = d.phone || '';
+  document.getElementById('editDriverStatus').value = d.status || 'active';
+  document.getElementById('editDriverBankName').value = d.bank_name || '';
+  document.getElementById('editDriverAccountName').value = d.account_name || '';
+  document.getElementById('editDriverIban').value = d.iban || '';
+}
+
+async function updateDriver() {
+  var id = document.getElementById('editDriverId').value;
+  var full_name = document.getElementById('editDriverName').value?.trim();
+  var phone = document.getElementById('editDriverPhone').value?.trim();
+  var status = document.getElementById('editDriverStatus').value;
+  var bank_name = document.getElementById('editDriverBankName')?.value?.trim() || null;
+  var account_name = document.getElementById('editDriverAccountName')?.value?.trim() || null;
+  var iban = document.getElementById('editDriverIban')?.value?.trim() || null;
+  if (!full_name || !phone) { alert('الاسم ورقم الجوال مطلوبان'); return; }
+  try {
+    var res = await fetch(API + '/api/drivers/' + id, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ full_name, phone, status, bank_name, account_name, iban }),
+    });
+    if (res.ok) { closeModal('editDriver'); loadDashboardData(); alert('تم تحديث السائق'); }
+    else alert('خطأ: ' + (await res.json()).error);
+  } catch (e) { alert('خطأ في الاتصال'); }
+}
+
+function addCostEntry(btn) {
+  var wrap = btn && btn.closest ? btn.closest('.container-costs-wrap') : null;
+  if (!wrap) return;
+  var list = wrap.querySelector('[data-c="costsList"]');
+  if (!list) return;
+  var row = document.createElement('div');
+  row.className = 'cost-row';
+  row.innerHTML = '<select class="form-select" data-cc="type"><option value="نقل">نقل</option><option value="سائق">سائق</option><option value="تخزين">تخزين</option><option value="أخرى">أخرى</option></select><input class="form-input" placeholder="الغرض" data-cc="purpose"><input class="form-input" type="number" placeholder="المبلغ (ر.س)" data-cc="amount" min="0" step="0.01">';
+  list.appendChild(row);
+}
+function addStageEntry(btn) {
+  var wrap = btn && btn.closest ? btn.closest('.container-stages-wrap') : null;
+  if (!wrap) return;
+  var list = wrap.querySelector('[data-c="stagesList"]');
+  if (!list) return;
+  var drivers = window._driversMap ? Object.values(window._driversMap) : [];
+  var opts = drivers.map(function(d){ return '<option value="' + d.id + '">' + (d.full_name || '') + '</option>'; }).join('');
+  var row = document.createElement('div');
+  row.className = 'stage-row';
+  row.innerHTML = '<select class="form-select" data-s="driver"><option value="">السائق</option>' + opts + '</select><input class="form-input" placeholder="من (مخزن، ميناء...)" data-s="from"><input class="form-input" placeholder="إلى (مخزن، عميل...)" data-s="to"><input class="form-input" type="date" data-s="date"><button type="button" class="stage-del-btn" data-action="delete-stage">✕</button>';
+  list.appendChild(row);
+}
+function populateContainerDriverOptions(areaId) {
+  var area = document.getElementById(areaId || 'containers-area');
+  if (!area) return;
+  var drivers = window._driversMap ? Object.values(window._driversMap) : [];
+  var opts = drivers.map(function(d){ return '<option value="' + d.id + '">' + (d.full_name || '') + '</option>'; }).join('');
+  var optsHtml = '<option value="">اختر السائق</option>' + opts;
+  area.querySelectorAll('[data-c="driver"]').forEach(function(sel){ sel.innerHTML = optsHtml; });
+}
+function addContainerEntry() {
+  var area = document.getElementById('containers-area');
+  if (!area) return;
+  var first = area.querySelector('.container-card') || document.querySelector('#addContainersArea .container-card');
+  if (!first) {
+    first = area.querySelector('.container-entry') ? area.querySelector('.container-entry').closest('.container-card') : null;
+    if (!first) first = area.querySelector('.container-entry');
+  }
+  if (!first) return;
+  populateContainerDriverOptions('containers-area');
+  var clone = first.cloneNode(true);
+  clone.querySelectorAll('input').forEach(function(el) { el.value = ''; });
+  var driverSel = clone.querySelector('[data-c="driver"]');
+  if (driverSel) driverSel.value = '';
+  var costsList = clone.querySelector('[data-c="costsList"]');
+  if (costsList) costsList.innerHTML = '';
+  var stagesList = clone.querySelector('[data-c="stagesList"]');
+  if (stagesList) stagesList.innerHTML = '';
+  var cardTitle = clone.querySelector('[data-c="cardTitle"]');
+  if (cardTitle) cardTitle.textContent = '📦 حاوية جديدة';
+  var btn = document.getElementById('addContainerBtn');
+  if (btn) area.insertBefore(clone, btn); else area.appendChild(clone);
+}
+window.addContainerEntry = addContainerEntry;
+function addContainerEntryAdd() {
+  var area = document.getElementById('addContainersArea');
+  if (!area) return;
+  var first = area.querySelector('.container-card');
+  if (!first) return;
+  populateContainerDriverOptions('addContainersArea');
+  var clone = first.cloneNode(true);
+  var el = clone.querySelector('.container-entry');
+  if (el) { el.querySelectorAll('input').forEach(function(i){ i.value = ''; }); var ds = el.querySelector('[data-c="driver"]'); if (ds) ds.value = ''; var cl = el.querySelector('[data-c="costsList"]'); if (cl) cl.innerHTML = ''; var sl = el.querySelector('[data-c="stagesList"]'); if (sl) sl.innerHTML = ''; }
+  var cardTitle = clone.querySelector('[data-c="cardTitle"]');
+  if (cardTitle) cardTitle.textContent = '📦 حاوية جديدة';
+  var btn = document.getElementById('addContainerBtnAdd');
+  if (btn) area.insertBefore(clone, btn); else area.appendChild(clone);
+}
+window.addContainerEntryAdd = addContainerEntryAdd;
+function getCostsFromContainer(entry) {
+  var list = entry.querySelector('[data-c="costsList"]');
+  if (!list) return [];
+  var rows = list.querySelectorAll('.cost-row');
+  var arr = [];
+  rows.forEach(function(row) {
+    var typeEl = row.querySelector('[data-cc="type"]');
+    var purposeEl = row.querySelector('[data-cc="purpose"]');
+    var amountEl = row.querySelector('[data-cc="amount"]');
+    var amount = (amountEl && amountEl.value) ? parseFloat(amountEl.value) : 0;
+    var purpose = (purposeEl && purposeEl.value) ? purposeEl.value.trim() : '';
+    var type = (typeEl && typeEl.value) || 'أخرى';
+    if (amount <= 0 && !purpose) return;
+    arr.push({ type: type, purpose: purpose, amount: amount });
+  });
+  return arr;
+}
+function getStagesFromContainer(entry) {
+  var list = (entry && entry.querySelector) ? entry.querySelector('[data-c="stagesList"]') : null;
+  if (!list) return [];
+  var rows = list.querySelectorAll('.stage-row');
+  var arr = [];
+  rows.forEach(function(row) {
+    var driverEl = row.querySelector('[data-s="driver"]');
+    var fromEl = row.querySelector('[data-s="from"]');
+    var toEl = row.querySelector('[data-s="to"]');
+    var dateEl = row.querySelector('[data-s="date"]');
+    var driverId = (driverEl && driverEl.value) ? parseInt(driverEl.value, 10) : null;
+    var from = (fromEl && fromEl.value) ? fromEl.value.trim() : '';
+    var to = (toEl && toEl.value) ? toEl.value.trim() : '';
+    var date = (dateEl && dateEl.value) ? dateEl.value : '';
+    if (!driverId && !from && !to && !date) return;
+    arr.push({ driver_id: driverId, from: from, to: to, date: date });
+  });
+  return arr;
+}
+function getContainersFromAddForm() {
+  var entries = document.querySelectorAll('#addContainersArea .container-entry');
+  var arr = [];
+  entries.forEach(function(entry) {
+    var driverSel = entry.querySelector('[data-c="driver"]');
+    var num = entry.querySelector('[data-c="number"]');
+    var route = entry.querySelector('[data-c="route"]');
+    var status = entry.querySelector('[data-c="status"]');
+    var currentLocation = entry.querySelector('[data-c="currentLocation"]');
+    var placedDate = entry.querySelector('[data-c="placedDate"]');
+    var stopsEl = entry.querySelector('[data-c="stops"]');
+    if (!num || !route) return;
+    if (!num.value && !route.value) return;
+    var stopsVal = (stopsEl && stopsEl.value) ? stopsEl.value.trim() : '';
+    var stops = stopsVal ? stopsVal.split(/[,،]/).map(function(s){ return s.trim(); }).filter(Boolean) : [];
+    var driverId = (driverSel && driverSel.value) ? parseInt(driverSel.value, 10) : null;
+    var costs = getCostsFromContainer(entry);
+    var stages = getStagesFromContainer(entry);
+    arr.push({
+      driver_id: driverId,
+      number: (num && num.value) || '',
+      route: (route && route.value) || '',
+      stops: stops,
+      status: (status && status.value) || 'pending',
+      currentLocation: (currentLocation && currentLocation.value) || '',
+      placedDate: (placedDate && placedDate.value) || '',
+      costs: costs,
+      stages: stages
+    });
+  });
+  return arr;
+}
+function getContainersFromForm() {
+  var entries = document.querySelectorAll('#containers-area .container-entry');
+  var arr = [];
+  entries.forEach(function(entry) {
+    var driverSel = entry.querySelector('[data-c="driver"]');
+    var num = entry.querySelector('[data-c="number"]');
+    var route = entry.querySelector('[data-c="route"]');
+    var status = entry.querySelector('[data-c="status"]');
+    var currentLocation = entry.querySelector('[data-c="currentLocation"]');
+    var placedDate = entry.querySelector('[data-c="placedDate"]');
+    var stopsEl = entry.querySelector('[data-c="stops"]');
+    if (!num || !route) return;
+    if (!num.value && !route.value) return;
+    var stopsVal = (stopsEl && stopsEl.value) ? stopsEl.value.trim() : '';
+    var stops = stopsVal ? stopsVal.split(/[,،]/).map(function(s){ return s.trim(); }).filter(Boolean) : [];
+    var driverId = (driverSel && driverSel.value) ? parseInt(driverSel.value, 10) : null;
+    var costs = getCostsFromContainer(entry);
+    var stages = getStagesFromContainer(entry);
+    arr.push({
+      driver_id: driverId,
+      number: (num && num.value) || '',
+      route: (route && route.value) || '',
+      stops: stops,
+      status: (status && status.value) || 'pending',
+      currentLocation: (currentLocation && currentLocation.value) || '',
+      placedDate: (placedDate && placedDate.value) || '',
+      costs: costs,
+      stages: stages
+    });
+  });
+  return arr;
+}
+function populateContainersArea(containers) {
+  var area = document.getElementById('containers-area');
+  if (!area) return;
+  var firstCard = area.querySelector('.container-card');
+  var btn = document.getElementById('addContainerBtn');
+  if (!firstCard || !btn) return;
+  populateContainerDriverOptions('containers-area');
+  area.querySelectorAll('.container-card').forEach(function(el) { el.remove(); });
+  var list = (containers && containers.length) ? containers : [{}];
+  list.forEach(function(c, i) {
+    var card = firstCard.cloneNode(true);
+    var el = card.querySelector('.container-entry');
+    if (!el) return;
+    var set = function(attr, val) { var q = el.querySelector('[data-c="' + attr + '"]'); if (q) q.value = val != null && val !== '' ? val : ''; };
+    set('driver', c.driver_id);
+    set('number', c.number);
+    set('route', c.route);
+    set('stops', Array.isArray(c.stops) ? c.stops.join(', ') : (c.stops || ''));
+    set('status', c.status || 'pending');
+    set('currentLocation', c.currentLocation);
+    set('placedDate', c.placedDate);
+    var cardTitle = card.querySelector('[data-c="cardTitle"]');
+    if (cardTitle) cardTitle.textContent = '📦 ' + (c.number || ('حاوية #' + (i + 1)));
+    var costsList = el.querySelector('[data-c="costsList"]');
+    if (costsList) {
+      costsList.innerHTML = '';
+      var costs = c.costs || [];
+      costs.forEach(function(cost) {
+        var row = document.createElement('div');
+        row.className = 'cost-row';
+        row.innerHTML = '<select class="form-select" data-cc="type"><option value="نقل"' + (cost.type === 'نقل' ? ' selected' : '') + '>نقل</option><option value="سائق"' + (cost.type === 'سائق' ? ' selected' : '') + '>سائق</option><option value="تخزين"' + (cost.type === 'تخزين' ? ' selected' : '') + '>تخزين</option><option value="أخرى"' + (cost.type === 'أخرى' ? ' selected' : '') + '>أخرى</option></select><input class="form-input" placeholder="الغرض" data-cc="purpose" value="' + (cost.purpose || '').replace(/"/g, '&quot;') + '"><input class="form-input" type="number" placeholder="المبلغ (ر.س)" data-cc="amount" min="0" step="0.01" value="' + (cost.amount || '') + '">';
+        costsList.appendChild(row);
+      });
+    }
+    var stagesList = el.querySelector('[data-c="stagesList"]');
+    if (stagesList) {
+      stagesList.innerHTML = '';
+      var drivers = window._driversMap ? Object.values(window._driversMap) : [];
+      var opts = drivers.map(function(d){ return '<option value="' + d.id + '">' + (d.full_name || '') + '</option>'; }).join('');
+      var stages = c.stages || [];
+      stages.forEach(function(st) {
+        var row = document.createElement('div');
+        row.className = 'stage-row';
+        row.innerHTML = '<select class="form-select" data-s="driver"><option value="">السائق</option>' + opts + '</select><input class="form-input" placeholder="من (مخزن، ميناء...)" data-s="from" value="' + (st.from || '').replace(/"/g, '&quot;') + '"><input class="form-input" placeholder="إلى (مخزن، عميل...)" data-s="to" value="' + (st.to || '').replace(/"/g, '&quot;') + '"><input class="form-input" type="date" data-s="date" value="' + (st.date || '') + '"><button type="button" class="stage-del-btn" data-action="delete-stage">✕</button>';
+        var drSel = row.querySelector('[data-s="driver"]');
+        if (drSel && st.driver_id) drSel.value = String(st.driver_id);
+        stagesList.appendChild(row);
+      });
+    }
+    area.insertBefore(card, btn);
+  });
+}
+
+var currentShipmentId = null;
+var currentShipmentData = null;
+function openShipmentDetail(s) {
+  currentShipmentId = s.id;
+  currentShipmentData = s;
+  var st = (s.status || 'pending');
+  document.getElementById('step1').className = 'step-item done';
+  document.getElementById('step2').className = 'step-item' + (st === 'transit' || st === 'completed' ? ' done' : st === 'pending' ? '' : '');
+  document.getElementById('step2').classList.toggle('active', st === 'transit');
+  document.getElementById('step3').className = 'step-item' + (st === 'completed' ? ' done active' : '');
+  document.querySelectorAll('.step-line').forEach(function(l,i){ l.style.background = i < (st==='completed'?2:st==='transit'?1:0) ? 'var(--amber)' : 'var(--border)'; });
+  var customs = s.customs_number || '—';
+  var supplier = s.supplier_or_customs_broker || '—';
+  var rev = parseFloat(s.revenue_amount) || 0;
+  var redos = parseInt(s.expected_redos, 10) || 0;
+  var redoCost = parseFloat(s.redo_cost_per_unit) || 0;
+  var revenueIncludesRedo = !!s.revenue_includes_redo;
+  var redoTotal = revenueIncludesRedo ? 0 : (redos * redoCost);
+  var containers = s.containers || [];
+  var supplierName = s.supplier || s.supplier_or_customs_broker || '—';
+  var driverName = s.driver?.full_name || s.driverName || '—';
+  var bayanNum = s.customs_number || s.bayanNo || s.bayan || customs;
+  var driversMap = window._driversMap || {};
+  var containersHtml = containers.length ? '<div class="detail-item full" style="margin-top:12px;"><div class="label">الحاويات (' + containers.length + ')</div><div class="value" style="font-size:12px;">' + containers.map(function(c,i){
+    var stopsStr = (c.stops && c.stops.length) ? ' | محطات: ' + c.stops.join('، ') : '';
+    var statusTxt = c.status === 'delivered' ? '✓ مكتمل' : (c.status === 'transit' ? '↻ في الطريق' : '◌ انتظار');
+    var costsStr = '';
+    if (c.costs && c.costs.length) {
+      costsStr = '<br>التكاليف: ' + c.costs.map(function(x){ return (x.type||'') + ': ' + (x.purpose||'') + ' — ' + (x.amount||0) + ' ر'; }).join(' | ');
+    } else {
+      costsStr = '<br>تكلفة نقل: ' + (c.deliveryCost||0) + ' ر | سائق: ' + (c.driverPay||0) + ' ر | تخزين: ' + (c.storageCost||0) + ' ر';
+    }
+    var stagesStr = '';
+    if (c.stages && c.stages.length) {
+      stagesStr = '<br>مراحل النقل: ' + c.stages.map(function(st, si){
+        var drName = (st.driver_id && driversMap[st.driver_id]) ? driversMap[st.driver_id].full_name : '—';
+        return (si+1) + ') ' + drName + ': ' + (st.from||'—') + ' → ' + (st.to||'—') + ' (' + (st.date||'—') + ')';
+      }).join(' | ');
+    }
+    return (i+1) + ') ' + (c.number||'—') + ' — ' + (c.route||'—') + stopsStr + costsStr + stagesStr + ' | ' + statusTxt + '<br>الموقع: ' + (c.currentLocation||'—') + ' | تاريخ: ' + (c.placedDate||'—');
+  }).join('<br><br>') + '</div></div>' : '';
+  document.getElementById('shipmentDetailContent').innerHTML =
+    '<div class="detail-item"><div class="label">رقم البيان الجمركي</div><div class="value">' + bayanNum + '</div></div>' +
+    '<div class="detail-item"><div class="label">السائق</div><div class="value">' + (s.driver?.full_name || '—') + '</div></div>' +
+    '<div class="detail-item"><div class="label">الشاحنة</div><div class="value">' + (s.truck?.plate_number || '—') + (s.truck?.model ? ' — ' + s.truck.model : '') + '</div></div>' +
+    '<div class="detail-item"><div class="label">من</div><div class="value">' + (s.departure_location || '—') + '</div></div>' +
+    '<div class="detail-item"><div class="label">إلى</div><div class="value">' + (s.arrival_location || '—') + '</div></div>' +
+    '<div class="detail-item"><div class="label">اسم المورد أو المخلص الجمركي</div><div class="value">' + supplier + '</div></div>' +
+    '<div class="detail-item"><div class="label">تاريخ الانطلاق</div><div class="value">' + (s.start_date || '—') + '</div></div>' +
+    '<div class="detail-item"><div class="label">تاريخ الوصول</div><div class="value">' + (s.end_date || '—') + '</div></div>' +
+    '<div class="detail-item"><div class="label">عدد الردود</div><div class="value">' + redos + '</div></div>' +
+    (s.iban ? '<div class="detail-item"><div class="label">IBAN</div><div class="value">' + s.iban + '</div></div>' : '') +
+    (s.bankName ? '<div class="detail-item"><div class="label">البنك</div><div class="value">' + s.bankName + '</div></div>' : '') +
+    (s.accountName ? '<div class="detail-item"><div class="label">اسم الحساب</div><div class="value">' + s.accountName + '</div></div>' : '') +
+    containersHtml +
+    (s.notes ? '<div class="detail-item full"><div class="label">ملاحظات</div><div class="value">' + s.notes + '</div></div>' : '');
+  var dieselTotal = (s.diesel_logs && s.diesel_logs.length) ? s.diesel_logs.reduce(function(a,b){ return a + (b.amount||0); }, 0) : (parseFloat(s.fuel_cost) || 0);
+  var totalCost = dieselTotal;
+  var totalRevenue = rev + redoTotal;
+  var profit = totalRevenue - totalCost;
+  var costHtml = '<div class="cost-row"><span class="label">الديزل</span><span class="val">' + dieselTotal.toLocaleString('ar-SA') + ' ر.س</span></div>';
+  costHtml += '<div class="cost-row"><span class="label">مبلغ الإيراد</span><span class="val" style="color:var(--success)">' + rev.toLocaleString('ar-SA') + ' ر.س</span></div>';
+  if (redoTotal > 0) costHtml += '<div class="cost-row"><span class="label">إيراد الردود</span><span class="val" style="color:var(--success)">' + redoTotal.toLocaleString('ar-SA') + ' ر.س</span></div>';
+  costHtml += '<div class="cost-row total"><span class="label">صافي الربح</span><span class="val">' + profit.toLocaleString('ar-SA') + ' ر.س</span></div>';
+  document.getElementById('shipmentCostSummary').innerHTML = costHtml;
+  document.getElementById('shipRevenueAmount').value = rev || '';
+  document.getElementById('shipExpectedRedos').value = redos || '';
+  document.getElementById('shipRedoCost').value = redoCost || '';
+  document.getElementById('shipEndDate').value = s.end_date || '';
+  document.getElementById('shipStatus').value = st;
+  var revIncRedoEl = document.getElementById('shipRevenueIncludesRedo');
+  var divRevEl = document.getElementById('shipDivideRevenueByContainers');
+  if (revIncRedoEl) revIncRedoEl.checked = !!s.revenue_includes_redo;
+  if (divRevEl) divRevEl.checked = !!s.divide_revenue_by_containers;
+  var dieselEl = document.getElementById('shipDieselAmount');
+  if (dieselEl) dieselEl.value = (s.diesel_logs && s.diesel_logs.length) ? s.diesel_logs.reduce(function(a,b){ return a + (b.amount||0); }, 0) : '';
+  populateContainersArea(s.containers || []);
+}
+
+function getShipmentForExport() {
+  var s = currentShipmentData;
+  if (!s) return null;
+  var dieselEl = document.getElementById('shipDieselAmount');
+  var revEl = document.getElementById('shipRevenueAmount');
+  var dateEl = document.getElementById('shipEndDate');
+  var statusEl = document.getElementById('shipStatus');
+  var dieselTotal = (dieselEl && dieselEl.value) ? parseFloat(dieselEl.value) : ((s.diesel_logs && s.diesel_logs.length) ? s.diesel_logs.reduce(function(a,b){ return a + (b.amount||0); }, 0) : (parseFloat(s.fuel_cost) || 0));
+  var rev = (revEl && revEl.value) ? parseFloat(revEl.value) : (parseFloat(s.revenue_amount) || 0);
+  var redos = parseInt(s.expected_redos, 10) || 0;
+  var redoCost = parseFloat(s.redo_cost_per_unit) || 0;
+  var redoTotal = redos * redoCost;
+  var profit = (rev + redoTotal) - dieselTotal;
+  return {
+    id: s.id, driver: s.driver, truck: s.truck,
+    customs_number: s.customs_number,
+    departure_location: s.departure_location, arrival_location: s.arrival_location,
+    supplier_or_customs_broker: s.supplier_or_customs_broker,
+    start_date: s.start_date,
+    end_date: (dateEl && dateEl.value) || s.end_date,
+    fuel_cost: dieselTotal,
+    revenue_amount: rev,
+    expected_redos: redos,
+    redo_cost_per_unit: redoCost,
+    redo_total: redoTotal,
+    profit: profit,
+    status: (statusEl && statusEl.value) || s.status,
+    notes: s.notes
+  };
+}
+
+function copyShipmentToClipboard() {
+  var s = currentShipmentData;
+  if (!s) { alert('لا توجد بيانات شحنة'); return; }
+  var containers = s.containers || [];
+  var supplier = s.supplier || s.supplier_or_customs_broker || '0';
+  var bayan = s.customs_number || s.bayanNo || s.bayan || '0';
+  var driverName = s.driver?.full_name || s.driverName || '—';
+  var bankName = s.bankName || '—';
+  var accountName = s.accountName || '—';
+  var iban = s.iban || '—';
+  var dieselLogs = s.diesel_logs || s.dieselLogs || [];
+  var deductions = parseFloat(s.deductions) || 0;
+  var totalDelivery = 0, totalDriverPay = 0, totalStorage = 0, totalTrips = 0;
+  var tripsLines = [];
+  if (containers.length) {
+    tripsLines.push('═══ المتطلبات والحسابات ═══\n');
+    containers.forEach(function(c, i) {
+      var route = c.route || (s.departure_location || '') + ' - ' + (s.arrival_location || '') || '—';
+      var amt = 0;
+      if (c.costs && c.costs.length) {
+        c.costs.forEach(function(x) {
+          var a = parseFloat(x.amount) || 0;
+          amt += a;
+          tripsLines.push((i + 1) + ') الحاوية: ' + (c.number || '—') + ' | ' + (x.type || '') + ' | الغرض: ' + (x.purpose || '') + ' | المبلغ: ' + a.toLocaleString('ar-SA') + ' ر');
+        });
+        tripsLines.push('   بيان: ' + bayan + ' | العميل: ' + supplier);
+      } else {
+        var delCost = parseFloat(c.deliveryCost) || 0;
+        var drvPay = parseFloat(c.driverPay) || 0;
+        var stCost = parseFloat(c.storageCost) || 0;
+        amt = delCost || drvPay || 0;
+        totalDelivery += delCost;
+        totalDriverPay += drvPay;
+        totalStorage += stCost;
+        tripsLines.push((i + 1) + ') الحاوية: ' + (c.number || '—') + ' | المسار: ' + route);
+        tripsLines.push('   تكلفة النقل: ' + delCost.toLocaleString('ar-SA') + ' ر | تكلفة السائق: ' + drvPay.toLocaleString('ar-SA') + ' ر | التخزين: ' + stCost.toLocaleString('ar-SA') + ' ر');
+        tripsLines.push('   بيان: ' + bayan + ' | العميل: ' + supplier);
+      }
+      totalTrips += amt;
+    });
+    if (totalDelivery || totalDriverPay || totalStorage) {
+      tripsLines.push('\nإجمالي تكلفة النقل: ' + totalDelivery.toLocaleString('ar-SA') + ' ريال');
+      tripsLines.push('إجمالي تكلفة السائق: ' + totalDriverPay.toLocaleString('ar-SA') + ' ريال');
+      tripsLines.push('إجمالي التخزين: ' + totalStorage.toLocaleString('ar-SA') + ' ريال');
+    }
+    tripsLines.push('مجموع الرحلات: ' + totalTrips.toLocaleString('ar-SA') + ' ريال\n');
+  } else {
+    var route = (s.departure_location || '') + ' - ' + (s.arrival_location || '') || '—';
+    var amt = parseFloat(s.revenue_amount) || parseFloat(s.fuel_cost) || 0;
+    totalTrips = amt;
+    tripsLines.push('1) ' + route + ' — ' + amt.toLocaleString('ar-SA') + ' ريال');
+    tripsLines.push('   بيان: ' + bayan + ' | العميل: ' + supplier + ' | الحاوية: 0');
+  }
+  var dieselStr = dieselLogs.length ? dieselLogs.map(function(l) { return (l.amount || 0).toLocaleString('ar-SA') + ' ريال (' + (l.date || '').replace(/-0/g, '-') + ')'; }).join(' + ') : '—';
+  var totalDiesel = dieselLogs.reduce(function(a, b) { return a + (b.amount || 0); }, 0);
+  var deductStr = deductions > 0 ? deductions.toLocaleString('ar-SA') + ' ريال' : '—';
+  var net = totalTrips - totalDiesel - deductions;
+  var reportText = 'كشف حساب أسبوعي – السائق: ' + driverName + '\n' +
+    'رقم البيان: ' + bayan + ' | المورد: ' + supplier + '\n\n' +
+    tripsLines.join('\n') + '\n' +
+    '═══ الديزل والخصومات ═══\n' +
+    'الديزل: ' + dieselStr + '\n' +
+    'الخصومات: ' + deductStr + '\n\n' +
+    '═══ الإجماليات والحساب ═══\n' +
+    'مجموع الرحلات: ' + totalTrips.toLocaleString('ar-SA') + ' ريال\n' +
+    'مجموع الديزل: ' + totalDiesel.toLocaleString('ar-SA') + ' ريال\n' +
+    'مجموع الخصومات: ' + deductions.toLocaleString('ar-SA') + ' ريال\n' +
+    'الحساب: ' + totalTrips.toLocaleString('ar-SA') + ' - ' + totalDiesel.toLocaleString('ar-SA') + ' - ' + deductions.toLocaleString('ar-SA') + ' = ' + net.toLocaleString('ar-SA') + '\n\n' +
+    (net >= 0 ? 'الصافي: ' + net.toLocaleString('ar-SA') + ' ريال (له)' : 'الصافي بالسالب: ' + Math.abs(net).toLocaleString('ar-SA') + ' ريال (عليه)') + '\n\n' +
+    '═══ بيانات الحساب البنكي ═══\n' + bankName + '\nالاسم: ' + accountName + '\nIBAN: ' + iban;
+  navigator.clipboard.writeText(reportText).then(function() {
+    alert('✅ تم نسخ الشحنة بنجاح! يمكنك لصقه الآن.');
+  }).catch(function() {
+    alert('تعذر النسخ. يرجى السماح بالوصول للحافظة.');
+  });
+}
+
+function exportShipmentAsText() {
+  var s = getShipmentForExport();
+  if (!s) return;
+  var st = (s.status || 'pending');
+  var stText = st === 'completed' ? 'مكتملة' : st === 'transit' || st === 'in_transit' ? 'في الطريق' : 'قيد الانتظار';
+  var txt = '═══ تفاصيل الرحلة #' + s.id + ' ═══\n\n';
+  txt += 'رقم البيان الجمركي: ' + (s.customs_number || '—') + '\n';
+  txt += 'السائق: ' + (s.driver?.full_name || '—') + '\n';
+  txt += 'الشاحنة: ' + (s.truck?.plate_number || '—') + ' — ' + (s.truck?.model || '') + '\n';
+  txt += 'من: ' + (s.departure_location || '—') + '\n';
+  txt += 'إلى: ' + (s.arrival_location || '—') + '\n';
+  txt += 'اسم المورد أو المخلص الجمركي: ' + (s.supplier_or_customs_broker || '—') + '\n';
+  txt += 'تاريخ الانطلاق: ' + (s.start_date || '—') + '\n';
+  txt += 'تاريخ الوصول: ' + (s.end_date || '—') + '\n';
+  txt += 'الحالة: ' + stText + '\n';
+  txt += 'عدد الردود: ' + (s.expected_redos || 0) + '\n';
+  txt += 'الديزل: ' + (s.fuel_cost || 0).toLocaleString('ar-SA') + ' ر.س\n';
+  txt += 'مبلغ الإيراد: ' + (s.revenue_amount || 0).toLocaleString('ar-SA') + ' ر.س\n';
+  txt += 'إيراد الردود: ' + (s.redo_total || 0).toLocaleString('ar-SA') + ' ر.س\n';
+  txt += 'صافي الربح: ' + (s.profit || 0).toLocaleString('ar-SA') + ' ر.س\n';
+  if (s.notes) txt += 'ملاحظات: ' + s.notes + '\n';
+  txt += '\n— TMS Pro —';
+  var blob = new Blob(['\ufeff' + txt], { type: 'text/plain;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'رحلة-' + s.id + '.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function exportShipmentAsExcel() {
+  var s = getShipmentForExport();
+  if (!s) return;
+  var st = (s.status || 'pending');
+  var stText = st === 'completed' ? 'مكتملة' : st === 'transit' || st === 'in_transit' ? 'في الطريق' : 'قيد الانتظار';
+  var rows = [
+    ['الحقل', 'القيمة'],
+    ['رقم الرحلة', s.id],
+    ['رقم البيان الجمركي', s.customs_number || '—'],
+    ['السائق', s.driver?.full_name || '—'],
+    ['الشاحنة', (s.truck?.plate_number || '—') + ' — ' + (s.truck?.model || '')],
+    ['من', s.departure_location || '—'],
+    ['إلى', s.arrival_location || '—'],
+    ['اسم المورد أو المخلص الجمركي', s.supplier_or_customs_broker || '—'],
+    ['تاريخ الانطلاق', s.start_date || '—'],
+    ['تاريخ الوصول', s.end_date || '—'],
+    ['الحالة', stText],
+    ['عدد الردود', s.expected_redos || 0],
+    ['الديزل (ر.س)', (s.fuel_cost || 0)],
+    ['مبلغ الإيراد (ر.س)', (s.revenue_amount || 0)],
+    ['إيراد الردود (ر.س)', (s.redo_total || 0)],
+    ['صافي الربح (ر.س)', (s.profit || 0)],
+    ['ملاحظات', s.notes || '—']
+  ];
+  var csv = rows.map(function(r){ return r.map(function(c){ return '"' + String(c).replace(/"/g,'""') + '"'; }).join(','); }).join('\n');
+  var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'رحلة-' + s.id + '.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+async function deleteShipment() {
+  if (!currentShipmentId) return;
+  if (!confirm('هل أنت متأكد من حذف هذه الشحنة؟ لا يمكن التراجع عن هذا الإجراء.')) return;
+  try {
+    var res = await fetch(API + '/api/shipments/' + currentShipmentId, { method: 'DELETE' });
+    var data = await res.json().catch(function(){ return {}; });
+    if (res.ok) {
+      closeModal('shipmentDetail');
+      await loadDashboardData();
+      alert('تم حذف الشحنة بنجاح');
+    } else {
+      alert('خطأ: ' + (data.error || 'فشل الحذف'));
+    }
+  } catch (e) { alert('خطأ في الاتصال'); }
+}
+
+async function updateShipmentFromModal() {
+  if (!currentShipmentId) return;
+  var dieselEl = document.getElementById('shipDieselAmount');
+  var diesel_amount = dieselEl ? dieselEl.value : '';
+  var revenue_amount = document.getElementById('shipRevenueAmount').value;
+  var expected_redos = document.getElementById('shipExpectedRedos').value;
+  var redo_cost_per_unit = document.getElementById('shipRedoCost').value;
+  var end_date = document.getElementById('shipEndDate').value;
+  var status = document.getElementById('shipStatus').value;
+  var containers = getContainersFromForm();
+  var revIncRedoEl = document.getElementById('shipRevenueIncludesRedo');
+  var divRevEl = document.getElementById('shipDivideRevenueByContainers');
+  var payload = {
+    fuel_cost: diesel_amount ? parseFloat(diesel_amount) : 0,
+    revenue_amount: revenue_amount ? parseFloat(revenue_amount) : 0,
+    expected_redos: expected_redos ? parseInt(expected_redos, 10) : 0,
+    redo_cost_per_unit: redo_cost_per_unit ? parseFloat(redo_cost_per_unit) : 0,
+    end_date: end_date || null,
+    status: status || 'pending',
+    revenue_includes_redo: revIncRedoEl ? revIncRedoEl.checked : false,
+    divide_revenue_by_containers: divRevEl ? divRevEl.checked : false,
+  };
+  if (containers.length) payload.containers = containers;
+  if (diesel_amount) payload.diesel_logs = [{ amount: parseFloat(diesel_amount), date: new Date().toISOString().slice(0,10) }];
+  try {
+    var res = await fetch(API + '/api/shipments/' + currentShipmentId, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    var data = await res.json().catch(function(){ return {}; });
+    if (res.ok) {
+      if (currentShipmentData) {
+        currentShipmentData.status = status;
+        currentShipmentData.fuel_cost = diesel_amount ? parseFloat(diesel_amount) : 0;
+        currentShipmentData.revenue_amount = revenue_amount ? parseFloat(revenue_amount) : 0;
+        currentShipmentData.expected_redos = expected_redos ? parseInt(expected_redos, 10) : 0;
+        currentShipmentData.redo_cost_per_unit = redo_cost_per_unit ? parseFloat(redo_cost_per_unit) : 0;
+        currentShipmentData.end_date = end_date || null;
+        if (containers.length) currentShipmentData.containers = containers;
+      }
+      await loadDashboardData();
+      closeModal('shipmentDetail');
+      alert('تم تحديث الشحنة');
+    } else {
+      alert('خطأ: ' + (data.error || 'فشل التحديث'));
+    }
+  } catch (e) { alert('خطأ في الاتصال'); }
+}
+
+var currentTruckId = null;
+async function openTruckDetail(truckOrId) {
+  var id = typeof truckOrId === 'object' ? truckOrId.id : truckOrId;
+  currentTruckId = id;
+  document.getElementById('truckDetailContent').innerHTML = '<div style="padding:24px;text-align:center;color:var(--iron)">جاري التحميل...</div>';
+  try {
+    var res = await fetch(API + '/api/trucks/' + id);
+    var t = res.ok ? await res.json() : null;
+    if (!t) { alert('تعذر تحميل بيانات الشاحنة'); return; }
+    var oilKm = t.oil_change_km || 0;
+    var odometer = t.odometer_km || 0;
+    var oilRemain = oilKm > 0 ? Math.max(0, oilKm - odometer) : 0;
+    document.getElementById('truckDetailContent').innerHTML =
+      '<div class="detail-grid" style="margin-bottom:16px">' +
+      '<div class="detail-item"><div class="label">رقم اللوحة</div><div class="value" style="color:var(--amber)">' + (t.plate_number || '—') + '</div></div>' +
+      '<div class="detail-item"><div class="label">الموديل</div><div class="value">' + (t.model || '—') + '</div></div>' +
+      '<div class="detail-item"><div class="label">عداد الكيلومترات</div><div class="value">' + (odometer).toLocaleString() + ' كم</div></div>' +
+      '<div class="detail-item"><div class="label">تغيير الزيت عند</div><div class="value">' + (oilKm || '—') + ' كم</div></div>' +
+      '<div class="detail-item"><div class="label">المتبقي للزيت</div><div class="value" style="color:' + (oilRemain < 1000 ? 'var(--danger)' : 'var(--success)') + '">' + (oilKm ? oilRemain.toLocaleString() + ' كم' : '—') + '</div></div>' +
+      '<div class="detail-item"><div class="label">آخر فحص دوري</div><div class="value">' + (t.periodic_inspection_date || '—') + '</div></div>' +
+      '</div>' +
+      '<div style="margin-bottom:12px"><strong>سجلات الصيانة</strong></div>' +
+      '<div style="max-height:120px;overflow-y:auto;background:var(--navy);border-radius:8px;padding:12px">' +
+      ((t.maintenance_records && t.maintenance_records.length) ? t.maintenance_records.map(function(m){
+        return '<div style="padding:8px 0;border-bottom:1px solid var(--border-soft);font-size:13px">' + (m.maintenance_type || 'صيانة') + ' — ' + (m.cost || 0).toLocaleString() + ' ر.س — ' + (m.service_date || '') + '</div>';
+      }).join('') : '<div style="color:var(--iron);padding:12px">لا توجد سجلات صيانة</div>') +
+      '</div>' +
+      '<div style="margin:16px 0 8px"><strong>المصاريف</strong></div>' +
+      '<div style="max-height:100px;overflow-y:auto;background:var(--navy);border-radius:8px;padding:12px">' +
+      ((t.expenses && t.expenses.length) ? t.expenses.map(function(e){
+        return '<div style="padding:8px 0;border-bottom:1px solid var(--border-soft);font-size:13px">' + (e.expense_type || 'مصروف') + ' — ' + (e.amount || 0).toLocaleString() + ' ر.س</div>';
+      }).join('') : '<div style="color:var(--iron);padding:12px">لا توجد مصاريف مسجلة</div>') +
+      '</div>';
+    document.getElementById('truckMaintDate').value = new Date().toISOString().slice(0,10);
+  } catch (e) { alert('خطأ في التحميل'); }
+}
+
+async function addTruckMaintenance() {
+  if (!currentTruckId) return;
+  var type = document.getElementById('truckMaintType').value?.trim() || 'صيانة عامة';
+  var cost = document.getElementById('truckMaintCost').value || 0;
+  var date = document.getElementById('truckMaintDate').value;
+  var km = document.getElementById('truckMaintKm').value || 0;
+  try {
+    var res = await fetch(API + '/api/trucks/' + currentTruckId + '/maintenance', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ maintenance_type: type, cost: parseFloat(cost), service_date: date, odometer_at_service: parseInt(km) }),
+    });
+    if (res.ok) { document.getElementById('truckMaintType').value = ''; document.getElementById('truckMaintCost').value = ''; openTruckDetail(currentTruckId); }
+    else alert('خطأ: ' + (await res.json()).error);
+  } catch (e) { alert('خطأ في الاتصال'); }
+}
+
+async function saveTruck() {
+  const modal = document.getElementById('modal-addTruck');
+  const inputs = modal.querySelectorAll('input');
+  const plate_number = inputs[0]?.value?.trim();
+  const model = inputs[1]?.value?.trim();
+  const odometer_km = parseInt(inputs[2]?.value) || 0;
+  const periodic_inspection_date = inputs[3]?.value || null;
+  const oil_change_km = parseInt(inputs[4]?.value) || 0;
+  if (!plate_number) { alert('رقم اللوحة مطلوب'); return; }
+  try {
+    const base = API || window.location.origin;
+    const res = await fetch(base + '/api/trucks', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plate_number, model, odometer_km, periodic_inspection_date, oil_change_km }),
+    });
+    if (res.ok) { closeModal('addTruck'); loadDashboardData(); alert('تم حفظ الشاحنة'); }
+    else alert('خطأ: ' + (await res.json()).error);
+  } catch (e) { alert('خطأ في الاتصال'); }
+}
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
+});
+
+const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس'];
+
+let revenueChart, returnsChart;
+let currentChartPeriod = 'month';
+window.initCharts = function() {
+  try {
+    if (typeof Chart === 'undefined') return;
+    const revenueCtx = document.getElementById('revenueChart');
+    if (revenueCtx) {
+      revenueChart = new Chart(revenueCtx.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: months,
+        datasets: [
+          { label: 'الإيرادات', data: [0,0,0,0,0,0,0,0], backgroundColor: 'rgba(245,166,35,0.75)', borderRadius: 6, borderSkipped: false },
+          { label: 'التكاليف', data: [0,0,0,0,0,0,0,0], backgroundColor: 'rgba(136,150,167,0.3)', borderRadius: 6, borderSkipped: false }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: true,
+        plugins: { legend: { labels: { color: '#8896a7', font: { family: 'Tajawal', size: 12 } } } },
+        scales: {
+          x: { ticks: { color: '#8896a7', font: { family: 'Tajawal' }, maxRotation: 45 }, grid: { color: 'rgba(136,150,167,0.08)' } },
+          y: { ticks: { color: '#8896a7', font: { family: 'Tajawal' }, callback: v => (v>=1000?(v/1000)+'k':v) }, grid: { color: 'rgba(136,150,167,0.08)' } }
+        }
+      }
+    });
+  }
+    const returnsEl = document.getElementById('returnsChart');
+    if (returnsEl) {
+      returnsChart = new Chart(returnsEl.getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: [],
+        datasets: [{ data: [], backgroundColor: ['rgba(245,166,35,0.85)','rgba(46,204,113,0.75)','rgba(52,152,219,0.7)','rgba(231,76,60,0.7)'], borderWidth: 0, hoverOffset: 8 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: true, cutout: '68%',
+        plugins: { legend: { position: 'bottom', labels: { color: '#8896a7', font: { family: 'Tajawal', size: 11 }, padding: 12 } } }
+      }
+    });
+    }
+  } catch (e) { console.warn('Chart.js:', e.message); }
+};
+
+async function loadChartData(period) {
+  if (typeof revenueChart === 'undefined' || !revenueChart) return;
+  var emptyEl = document.getElementById('revenueChartEmpty');
+  try {
+    const res = await fetch((API || window.location.origin) + '/api/stats/charts?period=' + encodeURIComponent(period || 'month'));
+    const data = res.ok ? await res.json().catch(function(){ return null; }) : null;
+    if (data && data.labels) {
+      revenueChart.data.labels = data.labels;
+      revenueChart.data.datasets[0].data = data.revenue || data.labels.map(() => 0);
+      revenueChart.data.datasets[1].data = data.costs || data.labels.map(() => 0);
+      revenueChart.update();
+      var hasData = (data.revenue || []).some(function(v){ return v > 0; }) || (data.costs || []).some(function(v){ return v > 0; });
+      if (emptyEl) emptyEl.style.display = hasData ? 'none' : 'flex';
+    } else if (emptyEl) emptyEl.style.display = 'flex';
+  } catch (e) {
+    console.warn('Charts:', e.message);
+    if (emptyEl) emptyEl.style.display = 'flex';
+  }
+}
+
+function switchChart(period, btn) {
+  document.querySelectorAll('.period-tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  currentChartPeriod = period || 'month';
+  loadChartData(currentChartPeriod);
+}
+
+function exportData() { alert('✅ جارٍ تصدير البيانات إلى Excel...'); }
+
+function getWeekStartDate(d) {
+  var d2 = new Date(d);
+  var day = d2.getDay();
+  var diff = d2.getDate() - day;
+  d2.setDate(diff);
+  return d2.toISOString().slice(0, 10);
+}
+
+async function loadSalaryTable() {
+  var el = document.getElementById('salaryTableBody');
+  var weekEl = document.getElementById('salaryWeekStart');
+  if (!el || !weekEl) return;
+  var week = weekEl.value;
+  if (!week) {
+    week = getWeekStartDate(new Date());
+    weekEl.value = week;
+  }
+  el.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:32px;color:var(--iron);">جاري التحميل...</td></tr>';
+  try {
+    var res = await fetch((API || window.location.origin) + '/api/weekly-salary?week=' + encodeURIComponent(week));
+    var data = res.ok ? await res.json().catch(function(){ return {}; }) : {};
+    var drivers = data.drivers || [];
+    var localKey = 'tms_weekly_paid_' + week;
+    var localData = {};
+    try { localData = JSON.parse(localStorage.getItem(localKey) || '{}'); } catch(_) {}
+    drivers = drivers.map(function(d){
+      var ld = localData[d.id];
+      return {
+        ...d,
+        paid: d.paid || !!(ld && ld.paid),
+        amount: d.amount != null ? d.amount : (ld && ld.amount),
+        paid_at: d.paid_at || (ld && ld.paid_at),
+      };
+    });
+    if (drivers.length === 0) {
+      el.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:32px;color:var(--iron);">لا يوجد سائقون. أضف سائقين من قائمة إدارة السائقين.</td></tr>';
+      return;
+    }
+    var today = new Date().toISOString().slice(0, 10);
+    var paidDate = function(p){ if (!p) return today; try { return (p + '').slice(0, 10); } catch(_){ return today; } };
+    el.innerHTML = drivers.map(function(d) {
+      var amt = (d.amount != null && d.amount !== '') ? String(d.amount) : '';
+      var dt = paidDate(d.paid_at);
+      var received = d.paid ? ('استلم ' + (amt ? parseFloat(amt).toLocaleString('ar-SA') + ' ر.س' : '—') + ' — ' + dt) : '';
+      var did = d.id;
+      return '<tr data-driver-id="' + did + '">' +
+        '<td><div style="font-weight:700">' + (d.full_name || '—') + '</div>' +
+        (received ? '<div style="font-size:12px;color:var(--success);margin-top:4px">' + received + '</div>' : '') + '</td>' +
+        '<td><input type="number" id="salary-amt-' + did + '" placeholder="0" min="0" step="0.01" value="' + amt + '" style="width:100px;padding:6px 10px;border-radius:8px;border:1px solid var(--border-soft);background:var(--navy);color:var(--white);"></td>' +
+        '<td><input type="date" id="salary-dt-' + did + '" value="' + dt + '" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border-soft);background:var(--navy);color:var(--white);"></td>' +
+        '<td><button class="btn btn-primary" type="button" style="padding:6px 14px;font-size:12px;" data-driver-id="' + did + '" onclick="saveSalaryRow(this)">حفظ</button></td></tr>';
+    }).join('');
+  } catch (e) {
+    el.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:32px;color:var(--danger);">خطأ في التحميل. تأكد من تشغيل الباك إند.</td></tr>';
+  }
+}
+
+function getSalaryRowData(driverId) {
+  var amtEl = document.getElementById('salary-amt-' + driverId);
+  var dtEl = document.getElementById('salary-dt-' + driverId);
+  var amount = null;
+  if (amtEl && amtEl.value !== '' && amtEl.value !== null) {
+    var v = parseFloat(amtEl.value);
+    amount = isNaN(v) ? null : v;
+  }
+  var paid_date = dtEl && dtEl.value ? dtEl.value : null;
+  return { amount: amount, paid_date: paid_date };
+}
+
+async function saveSalaryRow(btn) {
+  var driverId = btn && btn.getAttribute ? btn.getAttribute('data-driver-id') : btn;
+  driverId = parseInt(driverId, 10);
+  if (!driverId) return;
+  var weekEl = document.getElementById('salaryWeekStart');
+  if (!weekEl || !weekEl.value) return;
+  var data = getSalaryRowData(driverId);
+  if (!data.paid_date) data.paid_date = new Date().toISOString().slice(0, 10);
+  var paid = (data.amount != null && data.amount !== '') || !!data.paid_date;
+  await doSaveSalaryPayment(driverId, weekEl.value, paid, data.amount, data.paid_date);
+}
+
+async function doSaveSalaryPayment(driverId, weekStart, paid, amount, paidDate) {
+  try {
+    var res = await fetch((API || window.location.origin) + '/api/weekly-salary', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ driver_id: driverId, week_start: weekStart, paid: paid, amount: amount, paid_date: paidDate }),
+    });
+    var err = await res.json().catch(function(){ return {}; });
+    if (res.ok) {
+      setTimeout(function(){ loadSalaryTable(); }, 150);
+    } else if (res.status === 503 && err.code === 'TABLE_NOT_FOUND') {
+      var localKey = 'tms_weekly_paid_' + weekStart;
+      var localData = {};
+      try { localData = JSON.parse(localStorage.getItem(localKey) || '{}'); } catch(_) {}
+      localData[driverId] = { paid: paid, amount: amount, paid_at: paidDate };
+      localStorage.setItem(localKey, JSON.stringify(localData));
+      setTimeout(function(){ loadSalaryTable(); }, 100);
+    } else {
+      alert('خطأ: ' + (err.error || 'فشل التحديث'));
+    }
+  } catch (e) {
+    alert('خطأ في الاتصال');
+  }
+}
+
+// تحميل الشاحنات المسجلة في قائمة إضافة سائق
+async function populateDriverTrucks() {
+  var sel = document.getElementById('addDriverTruckSelect');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">جاري التحميل...</option>';
+  try {
+    var base = API || window.location.origin;
+    var res = await fetch(base + '/api/trucks');
+    var trucks = res.ok ? await res.json().catch(function(){ return []; }) : [];
+    sel.innerHTML = '<option value="">اختر الشاحنة (اختياري)</option>' +
+      (Array.isArray(trucks) && trucks.length ? trucks.map(function(t){ return '<option value="'+t.id+'">'+t.plate_number+' — '+(t.model||'—')+'</option>'; }).join('') : '');
+  } catch (e) {
+    sel.innerHTML = '<option value="">خطأ في التحميل</option>';
+  }
+}
+
+async function populateExpenseTrucks() {
+  var sel = document.getElementById('expenseTruck');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">جاري التحميل...</option>';
+  try {
+    var res = await fetch(API + '/api/trucks');
+    var trucks = res.ok ? await res.json().catch(function(){ return []; }) : [];
+    sel.innerHTML = '<option value="">اختر الشاحنة</option>' +
+      (Array.isArray(trucks) && trucks.length ? trucks.map(function(t){ return '<option value="'+t.id+'">'+t.plate_number+' — '+(t.model||'—')+'</option>'; }).join('') : '<option value="">لا توجد شاحنات</option>');
+    document.getElementById('expenseDate').value = new Date().toISOString().slice(0,10);
+  } catch (e) {
+    sel.innerHTML = '<option value="">خطأ في التحميل</option>';
+  }
+}
+
+async function saveExpense() {
+  var truckId = document.getElementById('expenseTruck')?.value;
+  var amount = document.getElementById('expenseAmount')?.value;
+  var date = document.getElementById('expenseDate')?.value;
+  if (!truckId || !amount || parseFloat(amount) <= 0) {
+    alert('اختر الشاحنة وأدخل المبلغ');
+    return;
+  }
+  try {
+    var res = await fetch(API + '/api/expenses', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ truck_id: parseInt(truckId), amount: parseFloat(amount), expense_type: 'بنزين', expense_date: date || new Date().toISOString().slice(0,10) }),
+    });
+    if (res.ok) {
+      closeModal('addExpense');
+      document.getElementById('expenseAmount').value = '';
+      loadDashboardData();
+      alert('تم حفظ المصروف');
+    } else {
+      alert('خطأ: ' + (await res.json()).error);
+    }
+  } catch (e) { alert('خطأ في الاتصال'); }
+}
+
+function renderCustomsTable(shipments) {
+  const customsBody = document.getElementById('customsTableBody');
+  if (!customsBody) return;
+  if (!Array.isArray(shipments) || shipments.length === 0) {
+    customsBody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--iron);">لا توجد بيانات.</td></tr>';
+    return;
+  }
+  customsBody.innerHTML = shipments.map(s => {
+    const driver = s.driver?.full_name || '—';
+    const route = (s.departure_location || '') + ' → ' + (s.arrival_location || '');
+    const statusClass = s.status === 'completed' ? 'status-active' : 'status-pending';
+    const statusText = s.status === 'completed' ? 'مكتملة' : (s.status === 'transit' || s.status === 'in_transit' ? 'في الطريق' : 'قيد الانتظار');
+    const bayanNum = s.customs_number || s.bayanNo || s.bayan || ('#' + s.id);
+    return `<tr><td style="color:var(--amber);font-weight:700">${bayanNum}</td><td>${driver}</td><td>${route}</td><td>${s.start_date||'—'}</td><td><span class="status ${statusClass}">${statusText}</span></td><td><button class="btn btn-ghost" style="padding:5px 12px;font-size:11px;" onclick="openModal('shipmentDetail', window._shipmentsMap && window._shipmentsMap[${s.id}])">عرض</button></td></tr>`;
+  }).join('');
+}
+
+function searchCustomsByBayan() {
+  const q = (document.getElementById('customsBayanSearch')?.value || '').trim();
+  const all = window._allShipments || [];
+  if (!q) {
+    renderCustomsTable(all);
+    return;
+  }
+  const qLower = q.toLowerCase();
+  const filtered = all.filter(s => {
+    const bayan = String(s.customs_number || s.bayanNo || s.bayan || s.id || '').toLowerCase();
+    return bayan.includes(qLower);
+  });
+  renderCustomsTable(filtered);
+}
+
+// تحميل البيانات من API (مع مهلة 8 ثوانٍ لمنع التعليق)
+async function loadDashboardData() {
+  try {
+    const base = API || window.location.origin;
+    const controller = new AbortController();
+    const to = setTimeout(() => controller.abort(), 8000);
+    const opts = { signal: controller.signal };
+    const [statsRes, shipmentsRes, driversRes, trucksRes, expensesRes] = await Promise.all([
+      fetch(base + '/api/stats', opts).catch(() => null),
+      fetch(base + '/api/shipments', opts).catch(() => null),
+      fetch(base + '/api/drivers', opts).catch(() => null),
+      fetch(base + '/api/trucks', opts).catch(() => null),
+      fetch(base + '/api/expenses', opts).catch(() => null),
+    ]);
+    clearTimeout(to);
+    const stats = statsRes && statsRes.ok ? await statsRes.json().catch(() => ({})) : {};
+    const shipments = shipmentsRes && shipmentsRes.ok ? await shipmentsRes.json().catch(() => []) : [];
+    const drivers = driversRes && driversRes.ok ? await driversRes.json().catch(() => []) : [];
+    const trucks = trucksRes && trucksRes.ok ? await trucksRes.json().catch(() => []) : [];
+    const expenses = expensesRes && expensesRes.ok ? await expensesRes.json().catch(() => []) : [];
+
+    window._shipmentsMap = Object.fromEntries((shipments || []).map(s => [s.id, s]));
+    // تحديث KPI
+    const totalRedos = (shipments || []).reduce((s, x) => s + (parseInt(x.expected_redos, 10) || 0), 0);
+    const kpiCards = document.querySelectorAll('#page-dashboard .kpi-card');
+    if (kpiCards.length >= 4 && stats.shipments !== undefined) {
+      const profit = stats.totalProfit != null ? stats.totalProfit : 0;
+      const profitEl = kpiCards[0].querySelector('.kpi-value');
+      if (profitEl) {
+        profitEl.innerHTML = (profit >= 0 ? '' : '-') + Math.abs(profit).toLocaleString('ar-SA') + ' <span class="unit">ر.س</span>';
+        profitEl.style.color = profit >= 0 ? 'var(--success)' : 'var(--danger)';
+      }
+      kpiCards[1].querySelector('.kpi-value').innerHTML = (stats.totalCost || 0).toLocaleString('ar-SA') + ' <span class="unit">ر.س</span>';
+      kpiCards[2].querySelector('.kpi-value').innerHTML = (stats.shipments || 0) + ' <span class="unit">رحلة</span>';
+      kpiCards[3].querySelector('.kpi-value').innerHTML = totalRedos + ' <span class="unit">رد</span>';
+    }
+
+    const tbody = document.getElementById('dashboardShipmentsBody');
+    if (tbody && Array.isArray(shipments)) {
+      tbody.innerHTML = shipments.slice(0, 8).map(s => {
+        const driver = s.driver?.full_name || '—';
+        const plate = s.truck?.plate_number || '—';
+        const route = (s.departure_location || '') + ' ← ' + (s.arrival_location || '');
+        const rev = parseFloat(s.revenue_amount) || 0;
+        const redos = parseInt(s.expected_redos, 10) || 0;
+        const redoCost = parseFloat(s.redo_cost_per_unit) || 0;
+        const cost = parseFloat(s.fuel_cost) || 0;
+        const profit = (rev + redos * redoCost) - cost;
+        const statusClass = s.status === 'completed' ? 'status-active' : s.status === 'transit' ? 'status-transit' : 'status-pending';
+        const statusText = s.status === 'completed' ? 'مكتملة' : s.status === 'transit' ? 'في الطريق' : 'قيد الانتظار';
+        return `<tr><td style="font-weight:700;color:var(--amber)">#${s.id}</td><td>${driver}</td><td class="truck-num">${plate}</td><td>${route}</td><td style="color:${profit>=0?'var(--success)':'var(--danger)'};font-weight:700;">${profit>=0?'+':''}${profit.toLocaleString('ar-SA')} ر.س</td><td><span class="status ${statusClass}">${statusText}</span></td><td><button class="btn btn-ghost" style="padding:5px 12px;font-size:11px;" onclick="openModal('shipmentDetail', window._shipmentsMap && window._shipmentsMap[${s.id}])">عرض</button></td></tr>`;
+      }).join('') || '<tr><td colspan="7"><div class="table-empty-state"><span class="table-empty-icon">📦</span><span class="table-empty-text">لا توجد شحنات مسجلة.<br>اضغط على زر "شحنة جديدة" لإضافة أول شحنة.</span><button class="btn btn-primary table-empty-cta" onclick="openModal(\'addShipment\')">+ شحنة جديدة</button></div></td></tr>';
+    }
+    document.getElementById('shipmentsCount').textContent = (stats.shipments || 0) + ' شحنة';
+
+    // تحديث صفحة الشحنات
+    const shipTbody = document.getElementById('shipmentsTableBody');
+    if (shipTbody && Array.isArray(shipments)) {
+      const completed = shipments.filter(s => s.status === 'completed').length;
+      const transit = shipments.filter(s => s.status === 'transit' || s.status === 'in_transit').length;
+      const pending = shipments.filter(s => s.status === 'pending').length;
+      document.getElementById('shipCompleted').textContent = completed;
+      document.getElementById('shipTransit').textContent = transit;
+      document.getElementById('shipPending').textContent = pending;
+      window._shipmentsMap = Object.fromEntries((shipments || []).map(s => [s.id, s]));
+      shipTbody.innerHTML = shipments.slice(0, 50).map(s => {
+        const driver = s.driver?.full_name || '—';
+        const plate = s.truck?.plate_number || '—';
+        const route = (s.departure_location || '') + ' → ' + (s.arrival_location || '');
+        const rev = parseFloat(s.revenue_amount) || 0;
+        const redos = parseInt(s.expected_redos, 10) || 0;
+        const redoCost = parseFloat(s.redo_cost_per_unit) || 0;
+        const totalAmount = rev + (redos * redoCost);
+        const amountStr = totalAmount > 0 ? totalAmount.toLocaleString('ar-SA') + ' ر.س' : '—';
+        const statusClass = s.status === 'completed' ? 'status-active' : s.status === 'transit' ? 'status-transit' : 'status-pending';
+        const statusText = s.status === 'completed' ? 'مكتملة' : s.status === 'transit' ? 'في الطريق' : 'قيد الانتظار';
+        return `<tr><td style="font-weight:700;color:var(--amber)">${s.customs_number||'#'+s.id}</td><td>${driver}</td><td class="truck-num">${plate}</td><td>${route}</td><td>${s.start_date||'—'}</td><td style="color:var(--success);font-weight:700">${amountStr}</td><td><span class="status ${statusClass}">${statusText}</span></td><td><button class="btn btn-ghost" style="padding:5px 12px;font-size:11px;" onclick="openModal('shipmentDetail', window._shipmentsMap[${s.id}])">عرض</button></td></tr>`;
+      }).join('') || '<tr><td colspan="8"><div class="table-empty-state"><span class="table-empty-icon">📦</span><span class="table-empty-text">لا توجد شحنات.</span><button class="btn btn-primary table-empty-cta" onclick="openModal(\'addShipment\')">+ شحنة جديدة</button></div></td></tr>';
+    }
+
+    // تحديث الأسطول
+    const fleetGrid = document.getElementById('fleetGrid');
+    if (fleetGrid && Array.isArray(trucks)) {
+      document.getElementById('fleetSubtitle').textContent = trucks.length + ' شاحنات';
+      document.getElementById('fleetActive').textContent = trucks.length;
+      document.getElementById('fleetMaintenance').textContent = '0';
+      document.getElementById('fleetAlert').textContent = '0';
+      fleetGrid.innerHTML = trucks.map(t => `
+        <div class="truck-card" style="cursor:pointer" onclick="openModal('truckDetail', ${t.id})" title="اضغط لعرض التفاصيل">
+          <div class="truck-plate">${t.plate_number}</div>
+          <div class="truck-model">${t.model || '—'}</div>
+          <div class="truck-stats">
+            <div class="truck-stat"><div class="stat-label">عداد الكيلومترات</div><div class="stat-value">${(t.odometer_km||0).toLocaleString()} كم</div></div>
+            <div class="truck-stat"><div class="stat-label">تغيير الزيت عند</div><div class="stat-value" style="color:var(--amber)">${(t.oil_change_km||0).toLocaleString()} كم</div></div>
+          </div>
+        </div>
+      `).join('') || '<p style="color:var(--iron);padding:20px;">لا توجد شاحنات. أضف شاحنة جديدة.</p>';
+    }
+
+    // تحديث السائقين
+    const driversBody = document.getElementById('driversTableBody');
+    if (driversBody && Array.isArray(drivers)) {
+      document.getElementById('driversSubtitle').textContent = drivers.length + ' سائق';
+      window._driversMap = Object.fromEntries((drivers || []).map(d => [d.id, d]));
+      driversBody.innerHTML = drivers.map(d => {
+        return `<tr><td><div style="display:flex;align-items:center;gap:10px;"><div style="width:36px;height:36px;background:var(--navy-light);border-radius:10px;display:flex;align-items:center;justify-content:center;">👤</div><div><div style="font-weight:700;">${d.full_name}</div></div></div></td><td dir="ltr">${d.phone || '—'}</td><td><span class="status status-active">${d.status==='inactive'?'غير نشط':'نشط'}</span></td><td><button class="btn btn-ghost" style="padding:5px 12px;font-size:11px;" onclick="openModal('editDriver', window._driversMap[${d.id}])">تعديل</button></td></tr>`;
+      }).join('') || '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--iron);">لا يوجد سائقون.</td></tr>';
+    }
+
+    // تحديث جدول الرواتب
+    const weekEl = document.getElementById('salaryWeekStart');
+    if (weekEl && !weekEl.value) {
+      weekEl.value = getWeekStartDate(new Date());
+    }
+    loadSalaryTable();
+
+    // تحديث المصاريف
+    const expBody = document.getElementById('expensesBody');
+    if (expBody) {
+      var directExpTotal = (expenses || []).reduce(function(s,e){ return s + (parseFloat(e.amount)||0); }, 0);
+      var shipFuelTotal = (shipments || []).reduce(function(s,x){ return s + (parseFloat(x.fuel_cost)||0); }, 0);
+      var grandTotal = directExpTotal + shipFuelTotal;
+      document.getElementById('expFuel').innerHTML = (stats.totalCost || grandTotal).toLocaleString('ar-SA') + ' <span class="unit">ر.س</span>';
+      document.getElementById('expTotal').innerHTML = grandTotal.toLocaleString('ar-SA') + ' <span class="unit">ر.س</span>';
+      var expRows = [];
+      (expenses || []).slice(0, 30).forEach(function(e){
+        var plate = e.truck?.plate_number || '—';
+        expRows.push('<tr><td>' + (e.expense_date||'—') + '</td><td>—</td><td class="truck-num">' + plate + '</td><td>' + (e.expense_type||'بنزين') + '</td><td style="color:var(--danger);font-weight:700;">' + (parseFloat(e.amount)||0).toLocaleString() + ' ر.س</td></tr>');
+      });
+      (shipments || []).slice(0, 20).forEach(function(s){
+        var driver = s.driver?.full_name || '—';
+        var plate = s.truck?.plate_number || '—';
+        var route = (s.departure_location || '') + ' → ' + (s.arrival_location || '');
+        expRows.push('<tr><td>' + (s.start_date||'—') + '</td><td>' + driver + '</td><td class="truck-num">' + plate + '</td><td>' + route + '</td><td style="color:var(--danger);font-weight:700;">' + (s.fuel_cost||0).toLocaleString() + ' ر.س</td></tr>');
+      });
+      expBody.innerHTML = expRows.length ? expRows.join('') : '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--iron);">لا توجد مصاريف. اضغط + إضافة مصروف</td></tr>';
+    }
+
+    // تحديث الجمارك
+    window._allShipments = shipments || [];
+    const customsBody = document.getElementById('customsTableBody');
+    if (customsBody) renderCustomsTable(shipments || []);
+
+    // تحديث الرسوم البيانية من البيانات الحقيقية
+    if (revenueChart) loadChartData(currentChartPeriod);
+    if (returnsChart && Array.isArray(shipments)) {
+      var returnsEmptyEl = document.getElementById('returnsChartEmpty');
+      const redosByTruck = {};
+      const truckMap = Object.fromEntries((trucks || []).map(t => [t.id, t]));
+      shipments.forEach(s => {
+        const tid = s.truck_id;
+        if (!tid) return;
+        if (!redosByTruck[tid]) redosByTruck[tid] = { plate: truckMap[tid]?.plate_number || 'شاحنة #' + tid, count: 0 };
+        redosByTruck[tid].count += parseInt(s.expected_redos, 10) || 0;
+      });
+      const entries = Object.entries(redosByTruck).filter(([,v]) => v.count > 0).sort((a,b) => b[1].count - a[1].count).slice(0, 6);
+      if (entries.length > 0) {
+        if (returnsEmptyEl) returnsEmptyEl.style.display = 'none';
+        returnsChart.data.labels = entries.map(([,v]) => v.plate);
+        returnsChart.data.datasets[0].data = entries.map(([,v]) => v.count);
+        returnsChart.data.datasets[0].backgroundColor = ['rgba(245,166,35,0.85)','rgba(46,204,113,0.75)','rgba(52,152,219,0.7)','rgba(231,76,60,0.7)','rgba(155,89,182,0.7)','rgba(26,188,156,0.7)'].slice(0, entries.length);
+      } else {
+        if (returnsEmptyEl) returnsEmptyEl.style.display = 'flex';
+        returnsChart.data.labels = ['—'];
+        returnsChart.data.datasets[0].data = [1];
+        returnsChart.data.datasets[0].backgroundColor = ['rgba(136,150,167,0.2)'];
+      }
+      returnsChart.update();
+    }
+
+    // تحديث قوائم السائقين والشاحنات في النماذج
+    const driverOpts = drivers.map(d => `<option value="${d.id}">${d.full_name}</option>`).join('');
+    const truckOpts = trucks.map(t => `<option value="${t.id}">${t.plate_number} — ${t.model || ''}</option>`).join('');
+    const addShipDriverEl = document.getElementById('addShipDriver');
+    const addShipTruckEl = document.getElementById('addShipTruck');
+    if (addShipDriverEl && driverOpts) addShipDriverEl.innerHTML = '<option value="">اختر السائق</option>' + driverOpts;
+    if (addShipTruckEl && truckOpts) addShipTruckEl.innerHTML = '<option value="">اختر الشاحنة</option>' + truckOpts;
+    const driverModalSel = document.getElementById('addDriverTruckSelect');
+    if (driverModalSel) driverModalSel.innerHTML = '<option value="">اختر الشاحنة (اختياري)</option>' + truckOpts;
+
+    } catch (e) {
+    console.warn('تحميل البيانات:', e.message);
+    const tbody = document.getElementById('dashboardShipmentsBody');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--iron);">تأكد من تشغيل الباك إند وفتح الصفحة من http://localhost:3000</td></tr>';
+  }
+}
+
+document.addEventListener('click', function(e) {
+  var el = e.target.closest('[data-action="add-container"]');
+  if (el) { e.preventDefault(); e.stopPropagation(); addContainerEntry(); return false; }
+  var elAdd = e.target.closest('[data-action="add-container-add"]');
+  if (elAdd) { e.preventDefault(); e.stopPropagation(); addContainerEntryAdd(); return false; }
+  var elUpd = e.target.closest('[data-action="update-container"]');
+  if (elUpd) { e.preventDefault(); e.stopPropagation(); updateShipmentFromModal(); return false; }
+  var elDel = e.target.closest('[data-action="delete-container"]');
+  if (elDel) {
+    e.preventDefault();
+    e.stopPropagation();
+    var card = elDel.closest('.container-card');
+    var area = card && card.closest('#containers-area, #addContainersArea');
+    var cards = area ? area.querySelectorAll('.container-card') : [];
+    if (card && cards.length <= 1) { alert('يجب أن تبقى حاوية واحدة على الأقل.'); return false; }
+    if (card && confirm('حذف هذه الحاوية؟')) card.remove();
+    return false;
+  }
+  var elStage = e.target.closest('[data-action="add-stage"]');
+  if (elStage) { e.preventDefault(); e.stopPropagation(); addStageEntry(elStage); return false; }
+  var elDelStage = e.target.closest('[data-action="delete-stage"]');
+  if (elDelStage) { e.preventDefault(); e.stopPropagation(); var row = elDelStage.closest('.stage-row'); if (row) row.remove(); return false; }
+});
+document.addEventListener('input', function(e) {
+  var numInput = e.target.closest('#containers-area [data-c="number"]');
+  if (numInput) {
+    var card = numInput.closest('.container-card');
+    var title = card && card.querySelector('[data-c="cardTitle"]');
+    if (title) title.textContent = '📦 ' + (numInput.value || 'حاوية جديدة');
+  }
+});
+document.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function(){ loadDashboardData(); }, 100);
+});
+</script>
+</body>
+</html>
